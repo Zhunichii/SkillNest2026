@@ -674,8 +674,8 @@ function populateForm(course) {
     // ── รูปปก ──
     if (course.thumbnail) {
         thumbnailUrl = course.thumbnail;
-        document.getElementById('currentThumbWrap').innerHTML = `
-            <img src="${course.thumbnail}" alt="รูปปกปัจจุบัน" class="current-thumb">
+        if (safeHttpsUrl(course.thumbnail)) document.getElementById('currentThumbWrap').innerHTML = `
+            <img src="${snEscapeHtml(safeHttpsUrl(course.thumbnail))}" alt="รูปปกปัจจุบัน" class="current-thumb">
             <p style="color:var(--text-dim); font-size:0.85rem; margin-bottom:0.75rem;">รูปปกปัจจุบัน — เลือกไฟล์ใหม่เพื่อเปลี่ยน</p>`;
     }
 
@@ -744,7 +744,7 @@ function addExistingLesson(lesson, idx) {
     const src = getLessonSources(lesson);
     lessons.push({ id: lid, file: null, existingVideoUrl: src.videoUrl, existingDocUrl: src.docUrl, existingDocType: src.docType });
 
-    const docLabel = src.docUrl ? `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> เอกสารเดิม: ${src.docUrl.split('/').pop().substring(0,40)}` : '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> ยังไม่มีเอกสาร';
+    const docLabel = src.docUrl ? `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> เอกสารเดิม: ${snEscapeHtml(src.docUrl.split('/').pop().substring(0,40))}` : '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> ยังไม่มีเอกสาร';
 
     const html = `
         <div class="lesson-item existing" id="${lid}">
@@ -754,7 +754,7 @@ function addExistingLesson(lesson, idx) {
             </div>
             <div class="form-group">
                 <label for="${lid}-title">ชื่อบทเรียน <span class="required">*</span></label>
-                <input type="text" class="form-control lesson-title" id="${lid}-title" value="${escapeAttr(lesson.title || '')}">
+                <input type="text" class="form-control lesson-title" id="${lid}-title" value="${snEscapeHtml(lesson.title || '')}">
             </div>
             <div class="form-group">
                 <label for="${lid}-desc">คำอธิบายบทเรียน (ไม่บังคับ — ใช้ช่วย AI แนะนำหัวข้อย่อยด้วย)</label>
@@ -762,7 +762,7 @@ function addExistingLesson(lesson, idx) {
             </div>
             <div class="form-group">
                 <label for="${lid}-youtube"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span> วิดีโอ YouTube (ไม่บังคับ)</label>
-                <input type="text" class="form-control lesson-youtube-url" id="${lid}-youtube" placeholder="วาง YouTube URL ที่นี่" value="${escapeAttr(src.videoUrl)}">
+                <input type="text" class="form-control lesson-youtube-url" id="${lid}-youtube" placeholder="วาง YouTube URL ที่นี่" value="${snEscapeHtml(src.videoUrl)}">
             </div>
             <div class="form-group">
                 <label><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg></span> เอกสารประกอบ PDF (ไม่บังคับ)</label>
@@ -900,9 +900,9 @@ window.addSubtopicRow = function(lessonId, data = null) {
     container.insertAdjacentHTML('beforeend', `
         <div class="subtopic-row" id="${rowId}" style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.5rem;">
             <input type="text" class="form-control subtopic-title" placeholder="ชื่อหัวข้อย่อย เช่น ตัวแปรและชนิดข้อมูล"
-                value="${escapeAttr(data?.title || '')}" style="flex:2;">
+                value="${snEscapeHtml(data?.title || '')}" style="flex:2;">
             <input type="text" class="form-control subtopic-note" placeholder="หมายเหตุ เช่น นาที 0-5 / หน้า 1-3 (ไม่บังคับ)"
-                value="${escapeAttr(data?.note || '')}" style="flex:1;">
+                value="${snEscapeHtml(data?.note || '')}" style="flex:1;">
             <button aria-label="ลบ" type="button" class="btn btn-danger" style="padding:0.5rem 0.8rem;" onclick="document.getElementById('${rowId}').remove()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></button>
         </div>`);
 };
@@ -959,7 +959,7 @@ window.generateSubtopicsWithAI = async function(lessonId) {
         statusEl.innerHTML = `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> AI แนะนำหัวข้อย่อยให้แล้ว ${items.length} ข้อ — แก้ไข/ลบเพิ่มได้ตามต้องการ`;
     } catch (err) {
         console.error('generateSubtopicsWithAI error:', err);
-        statusEl.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + err.message;
+        statusEl.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + snEscapeHtml(err.message);
     }
 };
 
@@ -1020,7 +1020,7 @@ ${analyzed.text}`;
         statusEl.innerHTML = `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> แตกหัวข้อจากไฟล์ PDF ได้ ${items.length} ข้อ — แก้ไข/ลบเพิ่มได้ตามต้องการ`;
     } catch (err) {
         console.error('extractSubtopicsFromPDF error:', err);
-        statusEl.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + err.message;
+        statusEl.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + snEscapeHtml(err.message);
     }
 };
 
@@ -1038,7 +1038,12 @@ function detectFileType(name) {
     if (['mp4','webm','mov','avi'].includes(ext)) return 'video';
     return 'unknown';
 }
-function escapeAttr(str) { return String(str).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+// รูปภาพ: รับเฉพาะ https:// (คืน URL ดิบ — ตอนใส่ใน HTML ต้องครอบ snEscapeHtml) อย่างอื่นคืน '' = ไม่แสดงรูป
+function safeHttpsUrl(u) {
+    if (typeof u !== 'string') return '';
+    const v = u.trim();
+    return /^https:\/\//i.test(v) ? v : '';
+}
 
 // สร้าง <option> รายชื่อบทเรียนปัจจุบัน ให้เลือกผูก Quiz/การบ้านกับบทใดบทหนึ่งได้ (หรือ "ทั้งคอร์ส")
 function buildLessonOptionsHtml(selectedValue) {
@@ -1072,13 +1077,13 @@ window.addQuizQuestion = function(data = null) {
                         <option value="true_false">ถูก/ผิด</option>
                         <option value="short_answer">ตอบสั้น/เรียงความ (อาจารย์ตรวจ)</option>
                     </select>
-                    <input type="number" class="form-control quiz-points" min="1" value="${data?.points || 1}" style="width:64px;padding:0.4rem 0.5rem;font-size:0.85rem;" title="คะแนนข้อนี้">
+                    <input type="number" class="form-control quiz-points" min="1" value="${Number(data?.points) || 1}" style="width:64px;padding:0.4rem 0.5rem;font-size:0.85rem;" title="คะแนนข้อนี้">
                     <button aria-label="ลบ" class="btn btn-danger" onclick="removeQuizQuestion('${qId}')">ลบ</button>
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.9rem;font-size:0.9rem;color:var(--text-dim);flex-wrap:wrap;">
                 <label for="${qId}-release" style="margin:0;white-space:nowrap;font-size:0.95rem;color:var(--text-main);">เปิดให้ทำวันที่:</label>
-                <input type="datetime-local" class="form-control quiz-release" id="${qId}-release" style="width:auto;padding:0.35rem 0.6rem;font-size:0.82rem;" value="${data?.releaseAt || ''}">
+                <input type="datetime-local" class="form-control quiz-release" id="${qId}-release" style="width:auto;padding:0.35rem 0.6rem;font-size:0.82rem;" value="${snEscapeHtml(data?.releaseAt || '')}">
                 <span style="font-size:0.85rem;">เว้นว่าง = เปิดให้ทำได้ทันที</span>
             </div>
             <div class="form-group">
@@ -1107,10 +1112,10 @@ function quizImageUploadHtml(qId, data) {
                     <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h3l2-3h8l2 3h3a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg></span> คลิกเพื่อแนบรูปภาพประกอบคำถาม (เช่น diagram, กราฟ, ภาพประกอบ)
                 </div>
                 <input type="file" id="${qId}-image-input" accept="image/*" style="display:none;">
-                <input type="hidden" class="quiz-image-url" value="${data?.imageUrl || ''}">
-                <div id="${qId}-image-preview">${data?.imageUrl ? `
+                <input type="hidden" class="quiz-image-url" value="${snEscapeHtml(data?.imageUrl || '')}">
+                <div id="${qId}-image-preview">${safeHttpsUrl(data?.imageUrl) ? `
                     <div style="position:relative;display:inline-block;margin-top:0.6rem;">
-                        <img alt="รูปประกอบ" src="${data.imageUrl}" style="max-width:220px;max-height:140px;border-radius:var(--radius-sm);display:block;">
+                        <img alt="รูปประกอบ" src="${snEscapeHtml(safeHttpsUrl(data.imageUrl))}" style="max-width:220px;max-height:140px;border-radius:var(--radius-sm);display:block;">
                         <button aria-label="ลบ" type="button" onclick="removeQuizQuestionImage('${qId}')"
                             style="position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
                             background:var(--bg-elevated);color:var(--ec-danger-text);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);box-shadow:var(--shadow-sm);cursor:pointer;font-size:1rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></button>
@@ -1128,7 +1133,7 @@ async function handleQuizImageUpload(qId, file) {
         document.querySelector(`#${qId} .quiz-image-url`).value = url;
         preview.innerHTML = `
             <div style="position:relative;display:inline-block;margin-top:0.6rem;">
-                <img alt="รูปประกอบ" src="${url}" style="max-width:220px;max-height:140px;border-radius:var(--radius-sm);display:block;">
+                <img alt="รูปประกอบ" src="${snEscapeHtml(safeHttpsUrl(url))}" style="max-width:220px;max-height:140px;border-radius:var(--radius-sm);display:block;">
                 <button aria-label="ลบ" type="button" onclick="removeQuizQuestionImage('${qId}')"
                     style="position:absolute;top:-10px;right:-10px;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
                     background:var(--bg-elevated);color:var(--ec-danger-text);border:1px solid color-mix(in srgb,var(--danger) 45%,transparent);box-shadow:var(--shadow-sm);cursor:pointer;font-size:1rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></button>
@@ -1175,7 +1180,7 @@ function renderQuizAnswerArea(qId, qType, data) {
             ${['A','B','C','D'].map((l,i) => `
             <div class="quiz-choice-item">
                 <label class="choice-label" for="${qId}-choice-${l}">${l}</label>
-                <input type="text" class="form-control choice-input" id="${qId}-choice-${l}" placeholder="ตัวเลือก ${l}" value="${escapeAttr(choices[i]||'')}">
+                <input type="text" class="form-control choice-input" id="${qId}-choice-${l}" placeholder="ตัวเลือก ${l}" value="${snEscapeHtml(choices[i]||'')}">
             </div>`).join('')}
         </div>
         <div class="form-group" style="margin-top:0.75rem;">
@@ -1192,7 +1197,7 @@ function renderQuizAnswerArea(qId, qType, data) {
         area.innerHTML = `
         <div class="form-group" style="margin-top:0.75rem;">
             <label for="${qId}-sample">คำตอบตัวอย่าง/เกณฑ์การให้คะแนน (สำหรับอาจารย์อ้างอิง ไม่บังคับ)</label>
-            <textarea class="form-control quiz-sample-answer" id="${qId}-sample" rows="2">${data?.sampleAnswer || ''}</textarea>
+            <textarea class="form-control quiz-sample-answer" id="${qId}-sample" rows="2">${snEscapeHtml(data?.sampleAnswer || '')}</textarea>
         </div>
         <div class="alert alert-info" style="margin-top:0.5rem;font-size:0.9rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> คำถามประเภทนี้ต้องให้อาจารย์ตรวจและให้คะแนนเองหลังนักเรียนส่งคำตอบ</div>`;
     } else {
@@ -1201,7 +1206,7 @@ function renderQuizAnswerArea(qId, qType, data) {
             ${['A','B','C','D'].map((l,i) => `
             <div class="quiz-choice-item">
                 <label class="choice-label" for="${qId}-choice-${l}">${l}</label>
-                <input type="text" class="form-control choice-input" id="${qId}-choice-${l}" placeholder="ตัวเลือก ${l}" value="${escapeAttr(choices[i]||'')}">
+                <input type="text" class="form-control choice-input" id="${qId}-choice-${l}" placeholder="ตัวเลือก ${l}" value="${snEscapeHtml(choices[i]||'')}">
             </div>`).join('')}
         </div>
         <div class="form-group" style="margin-top:0.75rem;">
@@ -1355,7 +1360,7 @@ window.addFormQuestion = function(hwId, data = null) {
                         <option value="true_false">ถูก/ผิด</option>
                         <option value="short_answer">ตอบสั้น/เรียงความ (อาจารย์ตรวจ)</option>
                     </select>
-                    <input type="number" class="form-control quiz-points" min="1" value="${data?.points || 1}" style="width:64px;padding:0.4rem 0.5rem;font-size:0.85rem;" title="คะแนนข้อนี้">
+                    <input type="number" class="form-control quiz-points" min="1" value="${Number(data?.points) || 1}" style="width:64px;padding:0.4rem 0.5rem;font-size:0.85rem;" title="คะแนนข้อนี้">
                     <button aria-label="ลบ" type="button" class="btn btn-danger" onclick="removeFormQuestion('${qId}')">ลบ</button>
                 </div>
             </div>
@@ -1729,7 +1734,7 @@ window.extractHomeworkWithAI = async function() {
 
     } catch (err) {
         console.error('extractHomeworkWithAI error:', err);
-        status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + err.message;
+        status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + snEscapeHtml(err.message);
     } finally {
         btn.disabled = false;
         btn.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> ให้ AI แตกเป็นข้อๆ';
@@ -1745,8 +1750,8 @@ function rubricRowHtml(hwId, criterion, points) {
     const rowId = `rubric-row-${rubricRowCounter}`;
     return `
         <div class="rubric-row" id="${rowId}" style="display:flex;gap:0.5rem;margin-bottom:0.5rem;align-items:center;">
-            <input type="text" class="form-control rubric-criterion" placeholder="เช่น ความถูกต้องของโค้ด" value="${escapeAttr(criterion||'')}" style="flex:1;" oninput="updateRubricTotal('${hwId}')">
-            <input type="number" class="form-control rubric-points" placeholder="คะแนน" min="0" value="${points??''}" style="width:100px;" oninput="updateRubricTotal('${hwId}')">
+            <input type="text" class="form-control rubric-criterion" placeholder="เช่น ความถูกต้องของโค้ด" value="${snEscapeHtml(criterion||'')}" style="flex:1;" oninput="updateRubricTotal('${hwId}')">
+            <input type="number" class="form-control rubric-points" placeholder="คะแนน" min="0" value="${points == null ? '' : (Number(points) || 0)}" style="width:100px;" oninput="updateRubricTotal('${hwId}')">
             <button aria-label="ลบ" type="button" onclick="document.getElementById('${rowId}').remove(); updateRubricTotal('${hwId}')"
                 style="background:transparent;border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);color:var(--ec-danger-text);
                 width:44px;height:44px;border-radius:var(--radius-md);cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span></button>
@@ -1814,7 +1819,7 @@ window.generateRubricWithAI = async function(hwId) {
         status.innerHTML = `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> AI เสนอ Rubric ${items.length} หัวข้อให้แล้ว — ตรวจสอบและแก้ไขได้ตามต้องการ`;
     } catch (e) {
         console.error('generateRubricWithAI error:', e);
-        status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + e.message;
+        status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> เกิดข้อผิดพลาด: ' + snEscapeHtml(e.message);
     }
 };
 
@@ -1838,7 +1843,7 @@ window.addHomework = function(data = null) {
             </div>
             <div class="form-group">
                 <label for="${hwId}-title">ชื่อการบ้าน <span class="required">*</span></label>
-                <input type="text" class="form-control hw-title" id="${hwId}-title" placeholder="ชื่อการบ้าน" value="${escapeAttr(data?.title||'')}">
+                <input type="text" class="form-control hw-title" id="${hwId}-title" placeholder="ชื่อการบ้าน" value="${snEscapeHtml(data?.title||'')}">
             </div>
             <div class="form-group">
                 <label for="${hwId}-desc">คำอธิบาย / โจทย์</label>
@@ -1846,7 +1851,7 @@ window.addHomework = function(data = null) {
             </div>
             <div class="form-group">
                 <label for="${hwId}-criteria"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> เกณฑ์การให้คะแนน (ไม่บังคับ — ใช้ตอน AI ช่วยตรวจงานเท่านั้น นักเรียนไม่เห็น)</label>
-                <textarea class="form-control hw-grading-criteria" id="${hwId}-criteria" rows="3" placeholder="เช่น เน้นความถูกต้องของโค้ดเป็นหลัก ไม่หักคะแนนเรื่อง style, ต้องมี comment อธิบายทุกฟังก์ชันถึงจะได้คะแนนเต็ม...">${data?.gradingCriteria||''}</textarea>
+                <textarea class="form-control hw-grading-criteria" id="${hwId}-criteria" rows="3" placeholder="เช่น เน้นความถูกต้องของโค้ดเป็นหลัก ไม่หักคะแนนเรื่อง style, ต้องมี comment อธิบายทุกฟังก์ชันถึงจะได้คะแนนเต็ม...">${snEscapeHtml(data?.gradingCriteria||'')}</textarea>
                 <small style="color:var(--text-dim);">เขียนได้อิสระเลยว่าอยากให้ AI เข้มงวด/หย่อนแค่ไหน เน้นอะไร — ระบบจะเอาไปประกอบเป็นคำสั่งให้ AI ใช้ตอนกดปุ่ม "ให้ AI ช่วยตรวจ" ในหน้าตรวจงาน</small>
             </div>
             <div class="form-group">
@@ -1864,16 +1869,16 @@ window.addHomework = function(data = null) {
             <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
                 <div class="form-group">
                     <label for="${hwId}-release">เปิดให้ทำวันที่ (ไม่บังคับ)</label>
-                    <input type="datetime-local" class="form-control hw-release" id="${hwId}-release" value="${data?.releaseAt||''}">
+                    <input type="datetime-local" class="form-control hw-release" id="${hwId}-release" value="${snEscapeHtml(data?.releaseAt||'')}">
                     <small>เว้นว่างไว้ = เปิดให้ทำได้ทันที</small>
                 </div>
                 <div class="form-group">
                     <label for="${hwId}-deadline">วันกำหนดส่ง</label>
-                    <input type="datetime-local" class="form-control hw-deadline" id="${hwId}-deadline" value="${data?.deadline||''}">
+                    <input type="datetime-local" class="form-control hw-deadline" id="${hwId}-deadline" value="${snEscapeHtml(data?.deadline||'')}">
                 </div>
                 <div class="form-group">
                     <label for="${hwId}-maxscore">คะแนนเต็ม</label>
-                    <input type="number" class="form-control hw-maxscore" id="${hwId}-maxscore" placeholder="100" min="1" value="${data?.maxScore||100}" oninput="updateRubricTotal('${hwId}')">
+                    <input type="number" class="form-control hw-maxscore" id="${hwId}-maxscore" placeholder="100" min="1" value="${Number(data?.maxScore) || 100}" oninput="updateRubricTotal('${hwId}')">
                 </div>
             </div>
             <div class="form-group">
@@ -2178,7 +2183,7 @@ function hideLoading() {
 // ─── Auth & Load (รันหลัง function ทั้งหมดถูก define ครบแล้ว) ──
 async function initEditCoursePage() {
     const { data: { user: _eu } } = await supabase.auth.getUser();
-    if (!_eu) { window.location.href = '../login-page/login.html'; return; }
+    if (!_eu) { window.location.href = 'login-page/login.html'; return; }
 
     const { data: _ep } = await supabase.from('users').select('user_type').eq('id', _eu.id).single();
     if (_ep?.user_type !== 'teacher') {
