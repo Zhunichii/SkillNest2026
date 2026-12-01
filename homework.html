@@ -450,7 +450,7 @@ let _lastLoadedStudentNames = {};
 
 // Auth check — teacher only
 const { data: { user } } = await supabase.auth.getUser();
-if (!user) { window.location.href = '../login-page/login.html'; }
+if (!user) { window.location.href = 'login-page/login.html'; }
 
 const { data: userDoc } = await supabase.from('users').select('*').eq('id', user.id).single();
 if (userDoc && userDoc.user_type !== 'teacher') {
@@ -484,7 +484,7 @@ async function loadMyCourses() {
         }
 
         tabsEl.innerHTML = myCourses.map((c, i) =>
-            `<button type="button" class="course-tab-btn ${i===0?'active':''}" onclick="selectCourse('${c.id}', this)">${snEscapeHtml(c.title)}</button>`
+            `<button type="button" class="course-tab-btn ${i===0?'active':''}" onclick="selectCourse(${snEscapeHtml(JSON.stringify(c.id))}, this)">${snEscapeHtml(c.title)}</button>`
         ).join('');
 
         await loadHomeworksByCourse(myCourses[0].id);
@@ -554,24 +554,28 @@ async function loadHomeworksByCourse(courseId) {
                     ? new Date(sub.submitted_at).toLocaleString('th-TH')
                     : 'ไม่ระบุ';
                 const statusBadge = sub.status === 'graded'
-                    ? `<span class="status-badge graded"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> ตรวจแล้ว (${sub.grade}/${hw.maxScore||100})</span>`
+                    ? `<span class="status-badge graded"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span> ตรวจแล้ว (${snEscapeHtml(String(sub.grade))}/${snEscapeHtml(hw.maxScore||100)})</span>`
                     : `<span class="status-badge submitted"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span> รอตรวจ</span>`;
                 const workHtml = sub.content
                     ? `<span title="${snEscapeHtml(sub.content.substring(0,200))}" style="cursor:help;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> ดูงาน</span>` : '';
-                const fileHtml = sub.file_url
-                    ? `<a href="${sub.file_url}" target="_blank" class="view-link"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> ไฟล์</a>` : '';
+                const fileHtml = safeHttpsUrl(sub.file_url)
+                    ? `<a href="${snEscapeHtml(safeHttpsUrl(sub.file_url))}" target="_blank" class="view-link"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> ไฟล์</a>` : '';
 
                 return `<tr role="row">
                     <td role="cell"><input type="checkbox" class="hw-row-check" data-hwidx="${idx}"
-                        value="${sub.id}" data-uid="${sub.user_id}" data-name="${escapeHtml(name)}"
-                        aria-labelledby="subName-${sub.id}"
+                        value="${snEscapeHtml(sub.id)}" data-uid="${snEscapeHtml(sub.user_id)}" data-name="${dataAttr(name)}"
+                        aria-labelledby="subName-${snEscapeHtml(sub.id)}"
                         onchange="updateBulkBar(${idx})"></td>
-                    <td role="cell" id="subName-${sub.id}">${snEscapeHtml(name)}</td>
+                    <td role="cell" id="subName-${snEscapeHtml(sub.id)}">${snEscapeHtml(name)}</td>
                     <td role="cell">${submittedAt}</td>
                     <td role="cell">${workHtml} ${fileHtml}</td>
                     <td role="cell">${statusBadge}</td>
                     <td role="cell">
-                        <button class="btn-grade" onclick="openGradeModal('${sub.id}','${escapeHtml(sub.content||'')}','${sub.file_url||''}','${escapeHtml(name)}',${hw.maxScore||100},${sub.grade||0},'${escapeHtml(sub.comment||'')}','${sub.user_id}','${courseId}','${escapeHtml(hw.title||'')}','${escapeHtml(hw.description||'')}','${escapeHtml(hw.gradingCriteria||'')}',${idx})">
+                        <button class="btn-grade" onclick="openGradeModalFromBtn(this)"
+                            data-sub-id="${dataAttr(sub.id)}" data-content="${dataAttr(sub.content||'')}" data-file-url="${dataAttr(sub.file_url||'')}" data-name="${dataAttr(name)}"
+                            data-max-score="${dataAttr(hw.maxScore||100)}" data-grade="${dataAttr(sub.grade||0)}" data-comment="${dataAttr(sub.comment||'')}"
+                            data-uid="${dataAttr(sub.user_id)}" data-course-id="${dataAttr(courseId)}" data-hw-title="${dataAttr(hw.title||'')}"
+                            data-hw-description="${dataAttr(hw.description||'')}" data-hw-criteria="${dataAttr(hw.gradingCriteria||'')}" data-hw-idx="${idx}">
                             <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> ${sub.status==='graded'?'แก้คะแนน':'ให้คะแนน'}
                         </button>
                     </td>
@@ -585,7 +589,7 @@ async function loadHomeworksByCourse(courseId) {
             <div class="hw-assignment-header">
                 <div>
                     <div class="hw-assignment-title">${idx+1}. ${snEscapeHtml(hw.title)}</div>
-                    <div style="color:var(--text-dim);font-size:0.82rem;margin-top:0.25rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span> ${deadlineText} • คะแนนเต็ม ${hw.maxScore||100}</div>
+                    <div style="color:var(--text-dim);font-size:0.82rem;margin-top:0.25rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span> ${deadlineText} • คะแนนเต็ม ${snEscapeHtml(hw.maxScore||100)}</div>
                 </div>
                 <div class="hw-stats">
                     <div class="hw-stat">ส่งแล้ว <span>${hwSubs.length}</span></div>
@@ -597,7 +601,7 @@ async function loadHomeworksByCourse(courseId) {
                 background:var(--active-lesson);border:1px solid var(--hw-accent-line);
                 border-radius:var(--radius-md);padding:8px 8px 8px 14px;margin:12px 1rem 4px;font-size:0.9rem;">
                 <span id="bulkCount-${idx}" style="color:var(--hw-accent-text);font-weight:600;"></span>
-                <button onclick="openBulkGradeModal(${idx}, ${hw.maxScore||100}, '${escapeHtml(hw.title||'')}')"
+                <button onclick="openBulkGradeModalFromBtn(this)" data-hw-idx="${idx}" data-max-score="${dataAttr(hw.maxScore||100)}" data-hw-title="${dataAttr(hw.title||'')}"
                     style="background:var(--primary-2);border:1px solid var(--primary-2);color:#fff;padding:8px 14px;min-height:40px;
                     border-radius:var(--radius-md);cursor:pointer;font-family:inherit;font-size:0.875rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
                     <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> ให้คะแนนพร้อมกัน
@@ -616,9 +620,30 @@ async function loadHomeworksByCourse(courseId) {
     });
 }
 
-function escapeHtml(str) {
-    return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
+// ค่าใน data-* : escape HTML + เก็บ \r ไว้ด้วย (ตัว parser HTML แปลง \r\n เป็น \n ถ้าไม่ใส่เป็น &#13;) — อ่านกลับจาก dataset ได้ค่าเดิมทุกตัวอักษร
+function dataAttr(v) {
+    return snEscapeHtml(v).replace(/\r/g, '&#13;');
 }
+
+// ลิงก์ไฟล์: รับเฉพาะ https:// (คืนค่า URL ดิบ — ตอนใส่ใน HTML ต้องครอบ snEscapeHtml อีกชั้น) อย่างอื่นคืน '' = ไม่แสดงลิงก์
+function safeHttpsUrl(u) {
+    if (typeof u !== 'string') return '';
+    const v = u.trim();
+    return /^https:\/\//i.test(v) ? v : '';
+}
+
+// ปุ่ม "ให้คะแนน/แก้คะแนน": อ่านค่าจาก data-* แล้วเรียก openGradeModal ตัวเดิม (ไม่ใส่ข้อมูลผู้ใช้ลงใน string ของ JavaScript)
+window.openGradeModalFromBtn = function(btn) {
+    const d = btn.dataset;
+    openGradeModal(d.subId, d.content, safeHttpsUrl(d.fileUrl), d.name, Number(d.maxScore) || 0, Number(d.grade) || 0, d.comment,
+        d.uid, d.courseId, d.hwTitle, d.hwDescription, d.hwCriteria, Number(d.hwIdx) || 0);
+};
+
+// ปุ่ม "ให้คะแนนพร้อมกัน": อ่านค่าจาก data-* แล้วเรียก openBulkGradeModal ตัวเดิม
+window.openBulkGradeModalFromBtn = function(btn) {
+    const d = btn.dataset;
+    openBulkGradeModal(Number(d.hwIdx) || 0, Number(d.maxScore) || 0, d.hwTitle);
+};
 
 window.openGradeModal = function(subId, content, fileUrl, studentName, maxScore, currentGrade, currentComment, studentUserId, courseId, hwTitle, hwDescription, hwGradingCriteria, hwIdx) {
     const course = myCourses.find(c => c.id === courseId);
@@ -633,7 +658,7 @@ window.openGradeModal = function(subId, content, fileUrl, studentName, maxScore,
     document.getElementById('gradeStudentInfo').textContent = `นักเรียน: ${studentName}`;
     document.getElementById('aiGradeNote').innerHTML = '';
     document.getElementById('gradeCriteriaHint').innerHTML = hwGradingCriteria
-        ? `<div style="font-size:0.85rem;color:var(--text-dim);margin-top:8px;line-height:1.5;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> เกณฑ์ที่ตั้งไว้: "${hwGradingCriteria}"</div>`
+        ? `<div style="font-size:0.85rem;color:var(--text-dim);margin-top:8px;line-height:1.5;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> เกณฑ์ที่ตั้งไว้: "${snEscapeHtml(hwGradingCriteria)}"</div>`
         : '';
 
     const singleWrap = document.getElementById('gradeScoreSingleWrap');
@@ -645,9 +670,9 @@ window.openGradeModal = function(subId, content, fileUrl, studentName, maxScore,
         document.getElementById('gradeRubricRows').innerHTML = rubric.map((r, i) => {
             const existingScore = existingRubricScores?.[i]?.score;
             return `<div class="grade-rubric-row" style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:8px 0;border-bottom:1px solid var(--line);">
-                <label for="gradeRubricScore-${i}" style="font-size:0.95rem;flex:1;margin:0;color:var(--text-main);">${r.criterion}</label>
-                <input type="number" class="grade-rubric-score" id="gradeRubricScore-${i}" min="0" max="${r.points}" value="${existingScore ?? ''}" style="width:5.5rem;min-height:48px;padding:8px 10px;font-family:inherit;font-size:1rem;color:var(--text-main);background:var(--input-bg);border:1px solid var(--line-strong);border-radius:var(--radius-md);" oninput="updateGradeRubricTotal()">
-                <span style="font-size:0.85rem;color:var(--text-dim);white-space:nowrap;">/ ${r.points}</span>
+                <label for="gradeRubricScore-${i}" style="font-size:0.95rem;flex:1;margin:0;color:var(--text-main);">${snEscapeHtml(r.criterion)}</label>
+                <input type="number" class="grade-rubric-score" id="gradeRubricScore-${i}" min="0" max="${Number(r.points) || 0}" value="${existingScore == null ? '' : (Number(existingScore) || 0)}" style="width:5.5rem;min-height:48px;padding:8px 10px;font-family:inherit;font-size:1rem;color:var(--text-main);background:var(--input-bg);border:1px solid var(--line-strong);border-radius:var(--radius-md);" oninput="updateGradeRubricTotal()">
+                <span style="font-size:0.85rem;color:var(--text-dim);white-space:nowrap;">/ ${snEscapeHtml(r.points)}</span>
             </div>`;
         }).join('');
         document.getElementById('gradeRubricMax').textContent = maxScore;
@@ -847,17 +872,17 @@ window.aiGradeCurrentSubmission = async function() {
             });
             updateGradeRubricTotal();
             const breakdown = data.criteriaScores
-                .map(cs => `${cs.criterion}: ${cs.score}/${cs.points}${cs.reasoning ? ' — ' + cs.reasoning : ''}`)
+                .map(cs => `${snEscapeHtml(cs.criterion)}: ${snEscapeHtml(cs.score)}/${snEscapeHtml(cs.points)}${cs.reasoning ? ' — ' + snEscapeHtml(cs.reasoning) : ''}`)
                 .join('<br>');
             note.innerHTML = `<div class="ai-grade-note">
-                <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> AI เสนอคะแนนแยกทีละหัวข้อแล้ว รวม ${data.totalScore}/${pendingGrade.maxScore}${data.reasoning ? ' — ' + data.reasoning : ''}
+                <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> AI เสนอคะแนนแยกทีละหัวข้อแล้ว รวม ${snEscapeHtml(data.totalScore)}/${snEscapeHtml(pendingGrade.maxScore)}${data.reasoning ? ' — ' + snEscapeHtml(data.reasoning) : ''}
                 <span style="display:block;margin-top:6px;">${breakdown}</span>
                 <span style="display:block;color:var(--text-dim);font-size:0.82rem;margin-top:6px;">เป็นแค่ข้อเสนอแนะ ตรวจสอบและแก้คะแนนก่อนกด "บันทึกคะแนน" ได้ตามดุลยพินิจ</span>
             </div>`;
         } else {
             document.getElementById('gradeScore').value = data.suggestedScore;
             note.innerHTML = `<div class="ai-grade-note">
-                <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> AI เสนอ ${data.suggestedScore}/${pendingGrade.maxScore} คะแนน — ${data.reasoning || ''}
+                <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> AI เสนอ ${snEscapeHtml(data.suggestedScore)}/${snEscapeHtml(pendingGrade.maxScore)} คะแนน — ${snEscapeHtml(data.reasoning || '')}
                 <span style="display:block;color:var(--text-dim);font-size:0.82rem;margin-top:6px;">เป็นแค่ข้อเสนอแนะ ตรวจสอบและแก้คะแนนก่อนกด "บันทึกคะแนน" ได้ตามดุลยพินิจ</span>
             </div>`;
         }
@@ -983,7 +1008,9 @@ document.getElementById('bulkGradeModalOverlay').addEventListener('click', funct
 // ============ EXPORT CSV ============
 // ครอบข้อความให้ปลอดภัยสำหรับ CSV (กัน comma/quote/ขึ้นบรรทัดใหม่ในชื่อ/ความเห็นทำให้ format พัง)
 function csvCell(val) {
-    const s = String(val ?? '');
+    let s = String(val ?? '');
+    // กันสูตร Excel (CSV injection): ข้อความที่ขึ้นต้นด้วย = + - @ tab หรือ CR ใส่ ' นำหน้า (ไม่แตะตัวเลข และช่อง "-")
+    if (typeof val === 'string' && s !== '-' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
     if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
 }
@@ -1013,8 +1040,8 @@ window.exportGradesCsv = function() {
                 row.push('ยังไม่ส่ง');
             } else if (sub.status === 'graded') {
                 row.push(sub.grade ?? 0);
-                totalScore += sub.grade ?? 0;
-                totalMax   += maxScore;
+                totalScore += Number(sub.grade) || 0;
+                totalMax   += Number(maxScore) || 0;
             } else {
                 row.push('รอตรวจ');
             }
