@@ -866,6 +866,13 @@ window.selectTheme = function(themeId, cardEl) {
     }
 };
 
+// รูปโปรไฟล์: รับเฉพาะ https:// หรือ data:image/ (รูปที่อัปโหลดเก็บเป็น base64) อย่างอื่นใช้รูปตัวอักษรย่อแทน
+function safeImageSrc(u) {
+    if (typeof u !== 'string') return '';
+    const v = u.trim();
+    return /^(https:\/\/|data:image\/)/i.test(v) ? v : '';
+}
+
 // ── Load profile ──
 async function loadProfile(user) {
     const { data } = await supabase.from('users').select('*').eq('id', user.id).single();
@@ -901,8 +908,8 @@ async function loadProfile(user) {
 
     // Avatar
     const avatarEl = document.getElementById('profileAvatar');
-    if (data.profile_picture) {
-        avatarEl.src = data.profile_picture;
+    if (safeImageSrc(data.profile_picture)) {
+        avatarEl.src = safeImageSrc(data.profile_picture);
     } else {
         const initials = ((data.first_name||'U')[0] + (data.last_name||'')[0]).toUpperCase();
         avatarEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(initials)}&background=8b5cf6&color=fff&size=128`;
@@ -1074,7 +1081,7 @@ function loadAvatarConfigToUI(cfg) {
 
     // gemini voice
     const gv = cfg.geminiVoiceName || 'Charon';
-    const gvRadio = document.querySelector(`input[name="geminiVoice"][value="${gv}"]`);
+    const gvRadio = document.querySelector(`input[name="geminiVoice"][value="${CSS.escape(gv)}"]`);
     if (gvRadio) gvRadio.checked = true;
 
     updatePreview();
@@ -1144,7 +1151,7 @@ window.previewGeminiVoice = async function() {
         await audio.play();
         status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></span> กำลังเล่น...';
     } catch(e) {
-        status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> ' + e.message;
+        status.innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span> ' + snEscapeHtml(e.message);
     }
     btn.disabled = false;
 };
