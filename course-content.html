@@ -1911,7 +1911,7 @@ window.markCurrentLessonDone = async function() {
                 avatarSpeak(msg, true);
             } else {
                 // popup เล็กๆ ถ้า Avatar ปิดอยู่
-                showAvatarToast(msg);
+                showAvatarToast(progress >= 100 ? msg : snEscapeHtml(msg));
             }
         }, 800);
     } catch(e) {
@@ -1931,7 +1931,7 @@ async function initCourseContent() {
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-        window.location.href = '../login-page/login.html';
+        window.location.href = 'login-page/login.html';
         return;
     }
     currentUser = user;
@@ -2426,8 +2426,8 @@ async function generateImage(prompt, caption) {
         const blobUrl = URL.createObjectURL(blob);
 
         card.innerHTML = `
-            <img src="${blobUrl}" alt="${caption}" style="border-radius:8px 8px 0 0;width:100%;">
-            <div class="img-caption"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2a10 10 0 100 20 1.5 1.5 0 001-2.5 1.5 1.5 0 011-2.5H16a4 4 0 004-4A10 10 0 0012 2z"/></svg></span> ${caption}</div>`;
+            <img src="${blobUrl}" alt="${snEscapeHtml(caption)}" style="border-radius:8px 8px 0 0;width:100%;">
+            <div class="img-caption"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2a10 10 0 100 20 1.5 1.5 0 001-2.5 1.5 1.5 0 011-2.5H16a4 4 0 004-4A10 10 0 0012 2z"/></svg></span> ${snEscapeHtml(caption)}</div>`;
         h.scrollTop = h.scrollHeight;
 
     } catch(e) {
@@ -2607,7 +2607,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') window.location.href = '../login-page/login.html';
+    if (event === 'SIGNED_OUT') window.location.href = 'login-page/login.html';
 });
 initCourseContent().then(() => {
     const tourSteps = [
@@ -2699,7 +2699,7 @@ async function loadCourseData() {
             .single();
 
         if (error || !course) {
-            showError("ไม่พบข้อมูลคอร์สนี้ในระบบ<br><br>Course ID: <code>" + courseId + "</code>");
+            showError("ไม่พบข้อมูลคอร์สนี้ในระบบ<br><br>Course ID: <code>" + snEscapeHtml(courseId) + "</code>");
             return;
         }
 
@@ -2710,8 +2710,8 @@ async function loadCourseData() {
 
         document.getElementById("courseTitle").innerText = currentCourse.title || "ไม่มีชื่อคอร์ส";
         document.title = (currentCourse.title || "คอร์สเรียน") + " - SkillNest";
-        document.getElementById("courseInstructor").innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span> ' + (currentCourse.instructor || currentCourse.creator_id || "ไม่ระบุผู้สอน");
-        document.getElementById("courseCategory").innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span> ' + (currentCourse.category || "ทั่วไป");
+        document.getElementById("courseInstructor").innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span> ' + snEscapeHtml(currentCourse.instructor || currentCourse.creator_id || "ไม่ระบุผู้สอน");
+        document.getElementById("courseCategory").innerHTML = '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span> ' + snEscapeHtml(currentCourse.category || "ทั่วไป");
 
         if (currentCourse.lessons && Array.isArray(currentCourse.lessons) && currentCourse.lessons.length > 0) {
             renderLessonList(currentCourse.lessons);
@@ -2739,7 +2739,7 @@ async function loadCourseData() {
 
     } catch (error) {
         console.error("Error loading course:", error);
-        showError("เกิดข้อผิดพลาดในการโหลดข้อมูล: " + error.message);
+        showError("เกิดข้อผิดพลาดในการโหลดข้อมูล: " + snEscapeHtml(error.message));
     }
 }
 
@@ -2789,7 +2789,7 @@ function renderLessonList(lessons) {
                         ${snEscapeHtml(lesson.title || 'บทเรียนที่ ' + (index + 1))}
                         <span class="lesson-type-badge">${typeLabel}</span>
                     </span>
-                    <span class="lesson-duration">${unlocked ? (lesson.duration || 'ไม่ระบุเวลา') : 'เรียนบทก่อนหน้าให้จบก่อน'}</span>
+                    <span class="lesson-duration">${unlocked ? snEscapeHtml(lesson.duration || 'ไม่ระบุเวลา') : 'เรียนบทก่อนหน้าให้จบก่อน'}</span>
                 </div>
                 ${isDone ? `<span class="lesson-done-badge" style="color:var(--cc-success-text);font-weight:700;margin-left:auto;flex-shrink:0;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></span>` : ''}
             </div>
@@ -2826,7 +2826,7 @@ function renderSubtopicsPanel(lesson) {
         <li>
             <span class="st-num">${i + 1}.</span>
             <span class="st-title">${snEscapeHtml(s.title)}</span>
-            ${s.note ? `<span class="st-note">${s.note}</span>` : ''}
+            ${s.note ? `<span class="st-note">${snEscapeHtml(s.note)}</span>` : ''}
         </li>`).join('');
 }
 
@@ -3076,7 +3076,7 @@ async function renderYouTubePlayer(container, fileUrl, title) {
     const hasResumablePosition = saved && saved.lastPosition > 5;
     const hostId = `ytHost_${lessonId}`;
     // enablejsapi=1 จำเป็น เพื่อให้ YT.Player() ควบคุม iframe นี้ได้ (ดูรายละเอียดหมายเหตุด้านล่าง)
-    const embedSrc = `https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1`;
+    const embedSrc = `https://www.youtube.com/embed/${/^[A-Za-z0-9_-]{6,20}$/.test(videoId || '') ? videoId : ''}?enablejsapi=1&rel=0&modestbranding=1`;
 
     container.innerHTML = `
         <div style="display:flex;flex-direction:column;width:100%;height:100%;background:var(--cc-media-bg);position:relative;">
@@ -3085,9 +3085,9 @@ async function renderYouTubePlayer(container, fileUrl, title) {
                 border-bottom:1px solid var(--cc-media-line);flex-shrink:0;">
                 <span style="font-size:0.85rem;color:var(--cc-media-text);">▶ YouTube • ต้องดูให้ครบ ข้ามไม่ได้</span>
                 <span style="font-size:0.85rem;color:var(--cc-media-dim);">— ${snEscapeHtml(title)}</span>
-                <a href="${fileUrl}" target="_blank" style="margin-left:auto;
+                ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" target="_blank" style="margin-left:auto;
                     background:transparent;border:1px solid var(--cc-media-line);color:var(--cc-media-text);padding:4px 10px;
-                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">เปิดใหม่</a>
+                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">เปิดใหม่</a>` : ''}
             </div>
             <!-- สร้าง iframe เองตรงนี้ (ไม่ให้ YT.Player() สร้างให้) เพื่อคง attribute credentialless ไว้
                  ซึ่งจำเป็นสำหรับเบราว์เซอร์ที่เปิด COEP อยู่ (ดู middleware.js) ไม่งั้น YouTube จะโหลดไม่ขึ้น -->
@@ -3100,10 +3100,10 @@ async function renderYouTubePlayer(container, fileUrl, title) {
             <div class="video-resume-overlay" id="videoResumeOverlay" role="dialog" aria-modal="true" aria-labelledby="videoResumeTitle">
                 <div class="video-resume-box">
                     <div class="vr-icon" aria-hidden="true"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span></div>
-                    <div class="vr-title" id="videoResumeTitle">ดูวิดีโอนี้ค้างไว้ที่ ${formatVideoTime(saved.lastPosition)}</div>
+                    <div class="vr-title" id="videoResumeTitle">ดูวิดีโอนี้ค้างไว้ที่ ${formatVideoTime(Number(saved.lastPosition) || 0)}</div>
                     <div class="vr-sub">เลือกได้ว่าจะเล่นต่อจากเดิม หรือเริ่มดูใหม่ตั้งแต่ต้น</div>
                     <div class="vr-btns">
-                        <button class="btn-vr-resume" onclick="resumeYouTubeFrom(${saved.lastPosition})"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span> เล่นต่อจากเดิม</button>
+                        <button class="btn-vr-resume" onclick="resumeYouTubeFrom(${Number(saved.lastPosition) || 0})"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span> เล่นต่อจากเดิม</button>
                         <button class="btn-vr-restart" onclick="restartYouTubeFromZero()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></span> เริ่มดูใหม่ตั้งแต่ต้น</button>
                     </div>
                 </div>
@@ -3218,13 +3218,13 @@ function renderVideoPlayer(container, fileUrl) {
                 background:var(--cc-media-bar);
                 border-bottom:1px solid var(--cc-media-line);flex-shrink:0;">
                 <span style="font-size:0.85rem;color:var(--cc-media-text);"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20l-3 5H5z"/><rect x="2" y="8" width="20" height="13"/></svg></span> วิดีโอ • ต้องดูให้ครบ ข้ามไม่ได้</span>
-                <a href="${fileUrl}" download style="margin-left:auto;
+                ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" download style="margin-left:auto;
                     background:var(--primary-2);color:#fff;padding:4px 10px;
-                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">โหลด</a>
+                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">โหลด</a>` : ''}
             </div>
             <video id="lessonVideo" controls controlsList="nodownload"
                 style="flex:1;width:100%;height:0;min-height:0;object-fit:contain;background:var(--cc-media-bg);">
-                <source src="${fileUrl}">
+                ${safeHttpsUrl(fileUrl) ? `<source src="${snEscapeHtml(safeHttpsUrl(fileUrl))}">` : ''}
                 เบราว์เซอร์ของคุณไม่รองรับวิดีโอ
             </video>
             <div class="video-skip-toast" id="videoSkipToast"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><path d="M19 5v14"/></svg></span> ข้ามไม่ได้ — ต้องดูให้ครบก่อนถึงจะไปข้างหน้าได้</div>
@@ -3232,10 +3232,10 @@ function renderVideoPlayer(container, fileUrl) {
             <div class="video-resume-overlay" id="videoResumeOverlay" role="dialog" aria-modal="true" aria-labelledby="videoResumeTitle">
                 <div class="video-resume-box">
                     <div class="vr-icon" aria-hidden="true"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span></div>
-                    <div class="vr-title" id="videoResumeTitle">ดูวิดีโอนี้ค้างไว้ที่ ${formatVideoTime(saved.lastPosition)}</div>
+                    <div class="vr-title" id="videoResumeTitle">ดูวิดีโอนี้ค้างไว้ที่ ${formatVideoTime(Number(saved.lastPosition) || 0)}</div>
                     <div class="vr-sub">เลือกได้ว่าจะเล่นต่อจากเดิม หรือเริ่มดูใหม่ตั้งแต่ต้น</div>
                     <div class="vr-btns">
-                        <button class="btn-vr-resume" onclick="resumeVideoFrom(${saved.lastPosition})"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span> เล่นต่อจากเดิม</button>
+                        <button class="btn-vr-resume" onclick="resumeVideoFrom(${Number(saved.lastPosition) || 0})"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span> เล่นต่อจากเดิม</button>
                         <button class="btn-vr-restart" onclick="restartVideoFromZero()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></span> เริ่มดูใหม่ตั้งแต่ต้น</button>
                     </div>
                 </div>
@@ -3431,18 +3431,18 @@ function renderImageViewer(container, fileUrl, title) {
                 border-bottom:1px solid var(--line-strong);flex-shrink:0;">
                 <span style="font-size:0.85rem;color:var(--text-main);"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span> รูปภาพ</span>
                 <span style="font-size:0.85rem;color:var(--text-dim);">— ${snEscapeHtml(title)}</span>
-                <a href="${fileUrl}" target="_blank" style="margin-left:auto;
+                ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" target="_blank" style="margin-left:auto;
                     background:transparent;border:1px solid var(--line-strong);color:var(--text-main);padding:4px 10px;
-                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">เปิดใหม่</a>
-                <a href="${fileUrl}" download style="
+                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">เปิดใหม่</a>` : ''}
+                ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" download style="
                     background:var(--primary-2);color:#fff;padding:4px 10px;
-                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">โหลด</a>
+                    border-radius:var(--radius-sm);font-size:0.85rem;text-decoration:none;">โหลด</a>` : ''}
             </div>
             <div style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;">
-                <img src="${fileUrl}" alt="${snEscapeHtml(title)}"
+                ${safeHttpsUrl(fileUrl) ? `<img src="${snEscapeHtml(safeHttpsUrl(fileUrl))}" alt="${snEscapeHtml(title)}"
                     style="max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;
                     box-shadow:var(--shadow-md);"
-                    onerror="this.parentElement.innerHTML='<div style=\'color:var(--cc-danger-text);text-align:center;\'>⊗ ไม่สามารถโหลดรูปภาพได้</div>';" />
+                    onerror="this.parentElement.innerHTML='<div style=\'color:var(--cc-danger-text);text-align:center;\'>⊗ ไม่สามารถโหลดรูปภาพได้</div>';" />` : ''}
             </div>
         </div>
     `;
@@ -3563,14 +3563,14 @@ async function renderPDFViewer(container, fileUrl, title) {
                         onmouseout="this.style.borderColor='var(--cc-accent-line)'">
                         <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10l-10-5L2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span> อธิบายหน้านี้
                     </button>
-                    <a href="${fileUrl}" target="_blank"
+                    ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" target="_blank"
                         style="background:var(--card-hover);border:1px solid var(--line-strong);color:var(--text-main);
                         padding:4px 12px;height:40px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-xs);
-                        text-decoration:none;display:flex;align-items:center;">เปิดใหม่</a>
-                    <a href="${fileUrl}" download
+                        text-decoration:none;display:flex;align-items:center;">เปิดใหม่</a>` : ''}
+                    ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" download
                         style="background:var(--primary-2);border:none;color:#fff;
                         padding:4px 12px;height:40px;border-radius:var(--radius-sm);cursor:pointer;font-size:var(--text-xs);
-                        text-decoration:none;display:flex;align-items:center;">โหลด</a>
+                        text-decoration:none;display:flex;align-items:center;">โหลด</a>` : ''}
                 </div>
             </div>
 
@@ -3830,12 +3830,12 @@ function renderDocumentViewer(container, fileUrl, title, fileType) {
                 <h3>${snEscapeHtml(title)}</h3>
                 <p>${typeNames[fileType] || 'Document'}</p>
             </div>
-            <a href="${fileUrl}" target="_blank" class="download-btn">
+            ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" target="_blank" class="download-btn">
                 เปิดไฟล์
-            </a>
-            <a href="${fileUrl}" download class="download-btn" style="background:transparent; border-color:var(--line-strong); color:var(--text-main); margin-left:1rem;">
+            </a>` : ''}
+            ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" download class="download-btn" style="background:transparent; border-color:var(--line-strong); color:var(--text-main); margin-left:1rem;">
                 ดาวน์โหลด
-            </a>
+            </a>` : ''}
         </div>
     `;
 }
@@ -3846,15 +3846,15 @@ function renderUnsupportedFile(container, fileUrl, title, fileType) {
             <div class="document-icon"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span></div>
             <div class="document-info">
                 <h3>${snEscapeHtml(title)}</h3>
-                <p>ไฟล์ประเภท: ${fileType}</p>
-                <p style="font-size:0.85rem; color:var(--text-dim); overflow-wrap:anywhere;">URL: ${fileUrl.substring(0, 60)}...</p>
+                <p>ไฟล์ประเภท: ${snEscapeHtml(fileType)}</p>
+                <p style="font-size:0.85rem; color:var(--text-dim); overflow-wrap:anywhere;">URL: ${snEscapeHtml(fileUrl.substring(0, 60))}...</p>
             </div>
-            <a href="${fileUrl}" target="_blank" class="download-btn">
+            ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" target="_blank" class="download-btn">
                 เปิดไฟล์
-            </a>
-            <a href="${fileUrl}" download class="download-btn" style="background:transparent; border-color:var(--line-strong); color:var(--text-main); margin-left:1rem;">
+            </a>` : ''}
+            ${safeHttpsUrl(fileUrl) ? `<a href="${snEscapeHtml(safeHttpsUrl(fileUrl))}" download class="download-btn" style="background:transparent; border-color:var(--line-strong); color:var(--text-main); margin-left:1rem;">
                 ดาวน์โหลด
-            </a>
+            </a>` : ''}
         </div>
     `;
 }
@@ -4011,7 +4011,7 @@ async function checkAndShowCourseEvaluation(courseId) {
 function ceStarRow(groupKey, cloId) {
     let html = '<div class="ce-star-row" role="radiogroup">';
     for (let i = 1; i <= 5; i++) {
-        html += `<span class="ce-star" role="radio" tabindex="0" aria-checked="false" aria-label="${i} ดาว" data-group="${groupKey}" data-clo="${cloId || ''}" data-val="${i}" onclick="ceSetRating('${groupKey}',${i},'${cloId||''}')">★</span>`;
+        html += `<span class="ce-star" role="radio" tabindex="0" aria-checked="false" aria-label="${i} ดาว" data-group="${dataAttr(groupKey)}" data-clo="${dataAttr(cloId || '')}" data-val="${i}" onclick="ceSetRating(this.dataset.group, Number(this.dataset.val), this.dataset.clo)">★</span>`;
     }
     html += '</div>';
     return html;
@@ -4036,7 +4036,7 @@ function openCourseEvaluationModal() {
     }
 
     html += `<div class="ce-section">
-        <div class="ce-section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span> ประเมิน ${teacherName}</div>
+        <div class="ce-section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span> ประเมิน ${snEscapeHtml(teacherName)}</div>
         ${ceStarRow('teacher')}
         <textarea class="ce-textarea" id="ceTeacherFeedback" placeholder="ความคิดเห็นเพิ่มเติมถึงอาจารย์ผู้สอน (ไม่บังคับ)"></textarea>
     </div>`;
@@ -4057,7 +4057,7 @@ window.ceSetRating = function(groupKey, val, cloId) {
     } else {
         _ceRatings[groupKey] = val;
     }
-    document.querySelectorAll(`.ce-star[data-group="${groupKey}"][data-clo="${cloId||''}"]`).forEach(star => {
+    document.querySelectorAll(`.ce-star[data-group="${CSS.escape(groupKey)}"][data-clo="${CSS.escape(cloId||'')}"]`).forEach(star => {
         star.classList.toggle('filled', parseInt(star.dataset.val) <= val);
     });
 };
@@ -4169,7 +4169,7 @@ async function renderResultsTab() {
         });
         const entries = Object.entries(wrongByLesson).sort((a,b) => b[1]-a[1]);
         if (entries.length) {
-            reviewTip = `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.75V17h8v-2.25A7 7 0 0012 2z"/></svg></span> ลองทบทวนเพิ่มเติม: <strong>${entries[0][0]}</strong> (ตอบผิด ${entries[0][1]} ข้อ)`;
+            reviewTip = `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.75V17h8v-2.25A7 7 0 0012 2z"/></svg></span> ลองทบทวนเพิ่มเติม: <strong>${snEscapeHtml(entries[0][0])}</strong> (ตอบผิด ${entries[0][1]} ข้อ)`;
         }
     }
 
@@ -4182,8 +4182,8 @@ async function renderResultsTab() {
         </div>
         <div class="res-stat-card">
             <div class="res-stat-label">คะแนน Quiz</div>
-            <div class="res-stat-value">${qz ? qz.pct+'%' : '—'}</div>
-            <div class="res-stat-sub">${qz ? qz.score+'/'+qz.total+' คะแนน'+(qz.needs_review?' • รอตรวจบางข้อ':'') : 'ยังไม่ได้ทำ'}</div>
+            <div class="res-stat-value">${qz ? snEscapeHtml(String(qz.pct))+'%' : '—'}</div>
+            <div class="res-stat-sub">${qz ? snEscapeHtml(qz.score+'/'+qz.total)+' คะแนน'+(qz.needs_review?' • รอตรวจบางข้อ':'') : 'ยังไม่ได้ทำ'}</div>
         </div>
         <div class="res-stat-card">
             <div class="res-stat-label">การบ้านเฉลี่ย</div>
@@ -4225,19 +4225,19 @@ async function renderResultsTab() {
         qz.answers.forEach(a => {
             let resultLabel, resultCls;
             if (a.needsReview)      { resultLabel = 'รอครูตรวจ';                         resultCls = 'pending'; }
-            else if (a.isCorrect)   { resultLabel = `ถูก (+${a.pointsEarned}/${a.maxPoints})`; resultCls = 'correct'; }
-            else                    { resultLabel = `ผิด (0/${a.maxPoints})`;             resultCls = 'wrong'; }
+            else if (a.isCorrect)   { resultLabel = `ถูก (+${snEscapeHtml(String(a.pointsEarned))}/${snEscapeHtml(String(a.maxPoints))})`; resultCls = 'correct'; }
+            else                    { resultLabel = `ผิด (0/${snEscapeHtml(String(a.maxPoints))})`;             resultCls = 'wrong'; }
             const answerShown = a.answerText || a.selected || (a.selectedMultiple||[]).join(', ') || '(ไม่ได้ตอบ)';
             const explanationHtml = a.explanation
                 ? `<div class="res-qa-explanation"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.75V17h8v-2.25A7 7 0 0012 2z"/></svg></span> ${snEscapeHtml(a.explanation)}</div>`
                 : '';
-            const imageHtml = a.imageUrl
-                ? `<img alt="รูปประกอบ" src="${a.imageUrl}" style="max-width:280px;max-height:180px;border-radius:var(--radius-sm);display:block;margin:0.5rem 0;">`
+            const imageHtml = safeHttpsUrl(a.imageUrl)
+                ? `<img alt="รูปประกอบ" src="${snEscapeHtml(safeHttpsUrl(a.imageUrl))}" style="max-width:280px;max-height:180px;border-radius:var(--radius-sm);display:block;margin:0.5rem 0;">`
                 : '';
             html += `<div class="res-qa-item">
                 <div class="res-qa-q">${snEscapeHtml(a.question)}</div>
                 ${imageHtml}
-                <div class="res-qa-answer">คำตอบของคุณ: ${answerShown} — <span class="res-qa-result ${resultCls}">${resultLabel}</span></div>
+                <div class="res-qa-answer">คำตอบของคุณ: ${snEscapeHtml(answerShown)} — <span class="res-qa-result ${resultCls}">${resultLabel}</span></div>
                 ${explanationHtml}
             </div>`;
         });
@@ -4255,7 +4255,7 @@ async function renderResultsTab() {
             if (!sub) {
                 badge = `<span style="color:var(--text-dim);">ยังไม่ส่ง</span>`;
             } else if (sub.status === 'graded') {
-                badge = `<span style="color:var(--cc-success-text);font-weight:600;">${sub.grade}/${hw.maxScore||100}</span>`;
+                badge = `<span style="color:var(--cc-success-text);font-weight:600;">${snEscapeHtml(String(sub.grade))}/${snEscapeHtml(hw.maxScore||100)}</span>`;
                 if (sub.comment) comment = `<div class="res-hw-comment"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span> ${snEscapeHtml(sub.comment)}</div>`;
             } else {
                 badge = `<span style="color:var(--cc-accent-text);font-weight:600;">รอตรวจ</span>`;
@@ -4367,7 +4367,7 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
         if (isGraded) {
             scoreHtml = `
                 <div class="hw-score-display">
-                    <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span> คะแนนที่ได้: <strong>${sub.grade} / ${hw.maxScore || 100}</strong>
+                    <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span> คะแนนที่ได้: <strong>${snEscapeHtml(String(sub.grade))} / ${snEscapeHtml(hw.maxScore || 100)}</strong>
                     ${sub.comment ? `<div class="hw-comment-display" style="margin-top:0.5rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span> ความคิดเห็นครู: ${snEscapeHtml(sub.comment)}</div>` : ''}
                 </div>`;
         }
@@ -4380,8 +4380,8 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
                     <div style="font-weight:600;margin-bottom:6px;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="5" width="3" height="13"/></svg></span> คะแนนแยกตามหัวข้อ</div>
                     ${sub.rubric_scores.map(r => `
                         <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.86rem;border-top:1px solid var(--border-color);">
-                            <span>${r.criterion}</span>
-                            <span style="font-weight:600;">${r.score}/${r.points}</span>
+                            <span>${snEscapeHtml(String(r.criterion))}</span>
+                            <span style="font-weight:600;">${snEscapeHtml(String(r.score))}/${snEscapeHtml(String(r.points))}</span>
                         </div>`).join('')}
                 </div>`;
             } else if (!isGraded) {
@@ -4389,8 +4389,8 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
                     <div style="font-weight:600;margin-bottom:6px;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="5" width="3" height="13"/></svg></span> เกณฑ์การให้คะแนน</div>
                     ${hw.rubric.map(r => `
                         <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:0.95rem;border-top:1px solid var(--line);">
-                            <span>${r.criterion}</span>
-                            <span style="color:var(--text-dim);">${r.points} คะแนน</span>
+                            <span>${snEscapeHtml(String(r.criterion))}</span>
+                            <span style="color:var(--text-dim);">${snEscapeHtml(String(r.points))} คะแนน</span>
                         </div>`).join('')}
                 </div>`;
             }
@@ -4404,13 +4404,13 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
             submittedHtml = `<div class="hw-comment-display"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> ส่งแบบฟอร์มแล้ว — ตอบถูก ${correctCount}/${autoAnswers.length} ข้อที่ตรวจอัตโนมัติ${reviewCount ? ` • ${reviewCount} ข้อเรียงความรอครูตรวจ` : ''}</div>`;
         } else if (isSubmitted && sub.content) {
             if (sub.submission_kind === 'code') {
-                submittedHtml = `<div class="hw-comment-display"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> โค้ดที่ส่ง (${sub.code_language || 'code'}):<pre style="background:#0D1117;color:#E6EDF3;padding:12px;border-radius:var(--radius-sm);overflow-x:auto;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;line-height:1.5;white-space:pre;">${escapeForTextarea(sub.content)}</pre></div>`;
+                submittedHtml = `<div class="hw-comment-display"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span> โค้ดที่ส่ง (${snEscapeHtml(sub.code_language || 'code')}):<pre style="background:#0D1117;color:#E6EDF3;padding:12px;border-radius:var(--radius-sm);overflow-x:auto;margin-top:6px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;line-height:1.5;white-space:pre;">${snEscapeHtml(String(sub.content))}</pre></div>`;
             } else {
                 submittedHtml = `<div class="hw-comment-display"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> งานที่ส่ง: ${snEscapeHtml(sub.content)}</div>`;
             }
         }
         if (isSubmitted && sub.file_url) {
-            submittedHtml += `<div class="hw-comment-display"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> ไฟล์ที่ส่ง: <a href="${sub.file_url}" target="_blank" style="color:var(--cc-accent-text);text-decoration:underline;">ดูไฟล์</a></div>`;
+            submittedHtml += `<div class="hw-comment-display"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 014.95 4.95L10.5 17.56a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></span> ไฟล์ที่ส่ง: ${safeHttpsUrl(sub.file_url) ? `<a href="${snEscapeHtml(safeHttpsUrl(sub.file_url))}" target="_blank" style="color:var(--cc-accent-text);text-decoration:underline;">ดูไฟล์</a>` : ''}</div>`;
         }
 
         let submitFormHtml = '';
@@ -4425,7 +4425,7 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
                 submitFormHtml = `
                 <div class="hw-submit-area" id="hw-form-${idx}">
                     <div class="alert alert-info" style="margin-bottom:0.75rem;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> แบบฟอร์มนี้มี ${qCount} คำถาม ทำทีละข้อแล้วกดส่งได้เลย</div>
-                    <button class="btn-submit-hw" onclick="startHomeworkForm(${idx}, '${courseId}')">
+                    <button class="btn-submit-hw" data-course-id="${dataAttr(courseId)}" onclick="startHomeworkForm(${idx}, this.dataset.courseId)">
                         ▶ เริ่มทำแบบฟอร์ม
                     </button>
                 </div>`;
@@ -4446,18 +4446,18 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
                 <div class="hw-submit-area" id="hw-form-${idx}">
                     <div class="ide-wrap">
                         <div class="ide-toolbar">
-                            <span class="ide-lang-badge">${codeLang}</span>
+                            <span class="ide-lang-badge">${snEscapeHtml(codeLang)}</span>
                             ${modeBadge}
-                            <button class="ide-reset-btn" onclick="resetCode(${idx}, ${JSON.stringify(starter).replace(/"/g, '&quot;')})">↺ รีเซ็ต</button>
+                            <button class="ide-reset-btn" data-starter="${dataAttr(starter)}" onclick="resetCode(${idx}, this.dataset.starter)">↺ รีเซ็ต</button>
                             <button class="ide-stop-btn" id="ide-stop-${idx}" style="display:none;" onclick="stopCode(${idx})"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></span> หยุด</button>
-                            <button class="ide-run-btn" id="ide-run-${idx}" onclick="runCode(${idx}, '${codeLang}')">▶ รันโค้ด</button>
+                            <button class="ide-run-btn" id="ide-run-${idx}" data-lang="${dataAttr(codeLang)}" onclick="runCode(${idx}, this.dataset.lang)">▶ รันโค้ด</button>
                         </div>
-                        <textarea class="ide-editor" id="hw-code-${idx}" spellcheck="false" aria-labelledby="hw-title-${idx}">${escapeForTextarea(starter)}</textarea>
+                        <textarea class="ide-editor" id="hw-code-${idx}" spellcheck="false" aria-labelledby="hw-title-${idx}">${snEscapeHtml(String(starter))}</textarea>
                         ${stdinBoxHtml}
                         <div class="ide-console" id="ide-console-${idx}"></div>
                         <iframe class="ide-preview-frame" id="ide-preview-${idx}" style="display:none;" sandbox="allow-scripts"></iframe>
                     </div>
-                    <button class="btn-submit-hw" onclick="submitHomework(${idx}, '${courseId}')">
+                    <button class="btn-submit-hw" data-course-id="${dataAttr(courseId)}" onclick="submitHomework(${idx}, this.dataset.courseId)">
                         <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span> ส่งคำตอบ (โค้ด)
                     </button>
                 </div>`;
@@ -4472,7 +4472,7 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
                         <input type="file" id="hw-file-input-${idx}" style="display:none;" onchange="previewHwFile(${idx}, this)">
                         <div id="hw-file-preview-${idx}" style="font-size:0.95rem; color:var(--cc-accent-text); margin-top:0.4rem;"></div>
                     ` : ''}
-                    <button class="btn-submit-hw" onclick="submitHomework(${idx}, '${courseId}')">
+                    <button class="btn-submit-hw" data-course-id="${dataAttr(courseId)}" onclick="submitHomework(${idx}, this.dataset.courseId)">
                         <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span> ส่งการบ้าน
                     </button>
                 </div>`;
@@ -4488,9 +4488,9 @@ function buildHwCard(hw, idx, submissionsMap, courseId, now) {
                 <div class="hw-card-title" id="hw-title-${idx}">${idx + 1}. ${snEscapeHtml(hw.title)}</div>
                 ${statusBadge}
             </div>
-            <div class="hw-deadline">${deadlineText} • คะแนนเต็ม ${hw.maxScore || 100} คะแนน</div>
+            <div class="hw-deadline">${deadlineText} • คะแนนเต็ม ${snEscapeHtml(hw.maxScore || 100)} คะแนน</div>
             ${hw.description ? `<div class="hw-desc-text">${snEscapeHtml(hw.description)}</div>` : ''}
-            ${hw.imageUrl ? `<img alt="รูปประกอบ" src="${hw.imageUrl}" style="max-width:100%;max-height:320px;border-radius:var(--radius-lg);display:block;margin:0.75rem 0;border:1px solid var(--line);box-shadow:var(--shadow-md);">` : ''}
+            ${safeHttpsUrl(hw.imageUrl) ? `<img alt="รูปประกอบ" src="${snEscapeHtml(safeHttpsUrl(hw.imageUrl))}" style="max-width:100%;max-height:320px;border-radius:var(--radius-lg);display:block;margin:0.75rem 0;border:1px solid var(--line);box-shadow:var(--shadow-md);">` : ''}
             ${rubricHtml}
             ${scoreHtml}
             ${submittedHtml}
@@ -4506,8 +4506,16 @@ window.previewHwFile = function(idx, input) {
 };
 
 // ── Code IDE Runtime ──
-function escapeForTextarea(str) {
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// ลิงก์/รูป: รับเฉพาะ https:// (คืน URL ดิบ — ตอนใส่ใน HTML ต้องครอบ snEscapeHtml) อย่างอื่นคืน '' = ไม่แสดงลิงก์/รูป
+function safeHttpsUrl(u) {
+    if (typeof u !== 'string') return '';
+    const v = u.trim();
+    return /^https:\/\//i.test(v) ? v : '';
+}
+
+// ค่าใน data-* : escape HTML + เก็บ \r ไว้ — อ่านกลับจาก dataset ได้ค่าเดิมทุกตัวอักษร
+function dataAttr(v) {
+    return snEscapeHtml(v).replace(/\r/g, '&#13;');
 }
 
 window.resetCode = function(idx, starter) {
@@ -4967,7 +4975,7 @@ function renderHwFormQuestion() {
             ${choices.map((c,i) => `
                 <div class="qm-choice" id="cqc-${i}" role="checkbox" tabindex="0" aria-checked="false" onclick="hwfToggleCheckbox(${i})">
                     <span class="qm-letter">${labels[i]}</span>
-                    <span>${c}</span>
+                    <span>${snEscapeHtml(c)}</span>
                 </div>`).join('')}
         </div>
         <div style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;">เลือกได้มากกว่า 1 ข้อ แล้วกดยืนยันคำตอบ</div>`;
@@ -4985,7 +4993,7 @@ function renderHwFormQuestion() {
             ${choices.map((c,i) => `
                 <div class="qm-choice" id="cqc-${i}" role="radio" tabindex="0" aria-checked="false" onclick="hwfSelectChoice(${i})">
                     <span class="qm-letter">${labels[i]}</span>
-                    <span>${c}</span>
+                    <span>${snEscapeHtml(c)}</span>
                 </div>`).join('')}
         </div>`;
         nextBtnHtml = `<button class="qm-btn-next" id="cqBtnNext" disabled onclick="hwfNextQuestion()">
@@ -4997,13 +5005,13 @@ function renderHwFormQuestion() {
         <div class="qm-header">
             <div>
                 <div style="font-weight:600; margin-bottom:0.2rem;">${snEscapeHtml(hw.title)}</div>
-                <div style="font-size:0.85rem; color:var(--text-dim);">ข้อที่ ${index+1} / ${total} • ${q.points || 1} คะแนน</div>
+                <div style="font-size:0.85rem; color:var(--text-dim);">ข้อที่ ${index+1} / ${total} • ${snEscapeHtml(q.points || 1)} คะแนน</div>
             </div>
             <button style="background:var(--card-bg);border:1px solid var(--line-strong);color:var(--text-main);min-height:44px;padding:0.5rem 0.9rem;border-radius:var(--radius-md);cursor:pointer;font-family:inherit;font-size:0.95rem;display:inline-flex;align-items:center;gap:0.35rem;flex-shrink:0;" onclick="closeHwForm()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span> ออก</button>
         </div>
-        <div class="qm-progress-bar"><div class="qm-progress-fill" style="width:${pct}%"></div></div>
+        <div class="qm-progress-bar"><div class="qm-progress-fill" style="width:${Number(pct) || 0}%"></div></div>
         <div class="qm-question" id="qmQuestionText">${index+1}. ${snEscapeHtml(q.question)}</div>
-        ${q.imageUrl ? `<div style="margin-bottom:1rem;"><img alt="รูปประกอบ" src="${q.imageUrl}" style="max-width:100%;max-height:320px;border-radius:var(--radius-lg);display:block;margin:0 auto;border:1px solid var(--line);box-shadow:var(--shadow-md);"></div>` : ''}
+        ${safeHttpsUrl(q.imageUrl) ? `<div style="margin-bottom:1rem;"><img alt="รูปประกอบ" src="${snEscapeHtml(safeHttpsUrl(q.imageUrl))}" style="max-width:100%;max-height:320px;border-radius:var(--radius-lg);display:block;margin:0 auto;border:1px solid var(--line);box-shadow:var(--shadow-md);"></div>` : ''}
         ${bodyHtml}
         ${nextBtnHtml}
     `;
@@ -5226,14 +5234,14 @@ function renderQuizScopeBlock(scopeLessonIndex, allQuestions, title) {
     }
 
     const questions = released;
-    const totalPoints = questions.reduce((s,q) => s + (q.points||1), 0);
+    const totalPoints = questions.reduce((s,q) => s + (Number(q.points)||1), 0);
     const done = hasTakenQuizScope(scopeLessonIndex);
     let scoreSummaryHtml = '';
 
     if (done && cachedQuizScoreRow) {
         const scopeAnswers = (cachedQuizScoreRow.answers||[]).filter(a => (a.lessonIndex??null) === scopeLessonIndex);
-        const scopeScore = scopeAnswers.reduce((s,a) => s + (a.pointsEarned||0), 0);
-        const scopeMax = scopeAnswers.reduce((s,a) => s + (a.maxPoints||1), 0);
+        const scopeScore = scopeAnswers.reduce((s,a) => s + (Number(a.pointsEarned)||0), 0);
+        const scopeMax = scopeAnswers.reduce((s,a) => s + (Number(a.maxPoints)||1), 0);
         const scopePct = scopeMax > 0 ? Math.round((scopeScore/scopeMax)*100) : 0;
         const anyPending = scopeAnswers.some(a => a.needsReview);
         scoreSummaryHtml = `
@@ -5300,7 +5308,7 @@ function renderCourseQuestion() {
             ${choices.map((c,i) => `
                 <div class="qm-choice" id="cqc-${i}" role="checkbox" tabindex="0" aria-checked="false" onclick="toggleCourseCheckbox(${i})">
                     <span class="qm-letter">${labels[i]}</span>
-                    <span>${c}</span>
+                    <span>${snEscapeHtml(c)}</span>
                 </div>`).join('')}
         </div>
         <div style="font-size:0.85rem;color:var(--text-dim);margin-top:0.5rem;">เลือกได้มากกว่า 1 ข้อ แล้วกดยืนยันคำตอบ</div>`;
@@ -5319,7 +5327,7 @@ function renderCourseQuestion() {
             ${choices.map((c,i) => `
                 <div class="qm-choice" id="cqc-${i}" role="radio" tabindex="0" aria-checked="false" onclick="selectCourseChoice(${i})">
                     <span class="qm-letter">${labels[i]}</span>
-                    <span>${c}</span>
+                    <span>${snEscapeHtml(c)}</span>
                 </div>`).join('')}
         </div>`;
         nextBtnHtml = `<button class="qm-btn-next" id="cqBtnNext" disabled onclick="nextCourseQuestion()">
@@ -5331,13 +5339,13 @@ function renderCourseQuestion() {
         <div class="qm-header">
             <div>
                 <div style="font-weight:600; margin-bottom:0.2rem;">${snEscapeHtml(currentCourse.title)}</div>
-                <div style="font-size:0.85rem; color:var(--text-dim);">ข้อที่ ${index+1} / ${total} • ${q.points || 1} คะแนน</div>
+                <div style="font-size:0.85rem; color:var(--text-dim);">ข้อที่ ${index+1} / ${total} • ${snEscapeHtml(q.points || 1)} คะแนน</div>
             </div>
             <button style="background:var(--card-bg);border:1px solid var(--line-strong);color:var(--text-main);min-height:44px;padding:0.5rem 0.9rem;border-radius:var(--radius-md);cursor:pointer;font-family:inherit;font-size:0.95rem;display:inline-flex;align-items:center;gap:0.35rem;flex-shrink:0;" onclick="closeCourseQuiz()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span> ออก</button>
         </div>
-        <div class="qm-progress-bar"><div class="qm-progress-fill" style="width:${pct}%"></div></div>
+        <div class="qm-progress-bar"><div class="qm-progress-fill" style="width:${Number(pct) || 0}%"></div></div>
         <div class="qm-question" id="qmQuestionText">${index+1}. ${snEscapeHtml(q.question)}</div>
-        ${q.imageUrl ? `<div style="margin-bottom:1rem;"><img alt="รูปประกอบ" src="${q.imageUrl}" style="max-width:100%;max-height:320px;border-radius:var(--radius-lg);display:block;margin:0 auto;border:1px solid var(--line);box-shadow:var(--shadow-md);"></div>` : ''}
+        ${safeHttpsUrl(q.imageUrl) ? `<div style="margin-bottom:1rem;"><img alt="รูปประกอบ" src="${snEscapeHtml(safeHttpsUrl(q.imageUrl))}" style="max-width:100%;max-height:320px;border-radius:var(--radius-lg);display:block;margin:0 auto;border:1px solid var(--line);box-shadow:var(--shadow-md);"></div>` : ''}
         ${bodyHtml}
         ${nextBtnHtml}
     `;
