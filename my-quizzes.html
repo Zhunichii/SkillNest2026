@@ -132,7 +132,7 @@
             margin-bottom: 1rem;
         }
 
-        .quiz-course-name { font-family: var(--font-body); letter-spacing: normal; font-size: var(--text-base); font-weight: 600; line-height: 1.5; flex: 1; min-width: 0; overflow-wrap: break-word; }
+        .quiz-course-name { font-family: var(--font-body); letter-spacing: normal; font-size: var(--text-base); font-weight: 600; line-height: 1.5; flex: 1; min-width: 0; overflow-wrap: break-word; text-wrap: wrap; }
 
         /* ป้ายจำนวน — pill กลางๆ */
         .quiz-count-badge {
@@ -267,12 +267,12 @@
     </nav>
 
     <aside class="sidebar">
-        <div class="sidebar-item" onclick="window.location.href='dashboard.html?page=explore'"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span> <span>ค้นหาคอร์สใหม่</span></div>
-        <div class="sidebar-item" onclick="window.location.href='dashboard.html?page=my-courses'"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span> <span>คอร์สของฉัน</span></div>
-        <div class="sidebar-item teacher-only" id="sidebarCreateCourse" onclick="window.location.href='create-course.html'" style="display:none;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.75V17h8v-2.25A7 7 0 0012 2z"/></svg></span> <span>เพิ่มคอร์ส</span></div>
-        <div class="sidebar-item teacher-only" id="sidebarHomework" onclick="window.location.href='homework.html'" style="display:none;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> <span>ตรวจการบ้าน</span></div>
-        <div class="sidebar-item active" id="sidebarMyQuizzes" onclick="window.location.href='my-quizzes.html'"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> <span>แบบฝึกหัดของฉัน</span></div>
-        <div class="sidebar-item" onclick="window.location.href='learning.html'"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="5" width="3" height="13"/></svg></span> <span>ผลการเรียนรู้</span></div>
+        <a href="dashboard.html?page=explore" class="sidebar-item"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span> <span>ค้นหาคอร์สใหม่</span></a>
+        <a href="dashboard.html?page=my-courses" class="sidebar-item"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span> <span>คอร์สของฉัน</span></a>
+        <a href="create-course.html" class="sidebar-item teacher-only" id="sidebarCreateCourse" style="display:none;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.75V17h8v-2.25A7 7 0 0012 2z"/></svg></span> <span>เพิ่มคอร์ส</span></a>
+        <a href="homework.html" class="sidebar-item teacher-only" id="sidebarHomework" style="display:none;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> <span>ตรวจการบ้าน</span></a>
+        <a href="my-quizzes.html" class="sidebar-item active" id="sidebarMyQuizzes" aria-current="page"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> <span>แบบฝึกหัดของฉัน</span></a>
+        <a href="learning.html" class="sidebar-item"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="13" width="3" height="5"/><rect x="12" y="9" width="3" height="9"/><rect x="17" y="5" width="3" height="13"/></svg></span> <span>ผลการเรียนรู้</span></a>
     </aside>
 
     <main class="main-content">
@@ -281,7 +281,7 @@
             <p>ทำแบบทดสอบเพื่อทดสอบความเข้าใจจากคอร์สที่คุณลงทะเบียน</p>
         </div>
 
-        <div id="quizGrid" class="quiz-grid">
+        <div id="quizGrid" class="quiz-grid" aria-busy="true">
             <div class="loading-spinner"><div class="spinner"></div></div>
         </div>
     </main>
@@ -405,7 +405,7 @@ async function loadQuizzes() {
             card.className = 'quiz-card';
             card.innerHTML = `
                 <div class="quiz-card-header">
-                    <div class="quiz-course-name">${escapeHtml(course.title || 'คอร์สเรียน')}</div>
+                    <h2 class="quiz-course-name">${escapeHtml(course.title || 'คอร์สเรียน')}</h2>
                     <span class="quiz-count-badge">${quizCount > 0 ? quizCount + ' ข้อ' : hwArr.length + ' การบ้าน'}</span>
                 </div>
                 <div class="quiz-meta" style="margin-bottom:0.75rem;">${course.category || ''}${course.level ? ' • ' + course.level : ''}</div>
@@ -427,6 +427,26 @@ async function loadQuizzes() {
 function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+</script>
+<script>
+// ============ A11Y (เพิ่มเติมแยก ไม่แก้ฟังก์ชันเดิม) ============
+// - ไอคอนตกแต่ง: aria-hidden
+// - รายการแบบฝึกหัด: aria-busy ระหว่างโหลด (มี spinner) → ปิดเมื่อข้อมูลจริงมาแทน
+(function () {
+    var grid = document.getElementById('quizGrid');
+    function hideIcons() {
+        document.querySelectorAll('.sidebar svg:not([aria-hidden]), .main-content svg:not([aria-hidden])').forEach(function (s) {
+            s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+        });
+    }
+    function syncBusy() {
+        if (!grid) return;
+        if (grid.querySelector('.loading-spinner')) grid.setAttribute('aria-busy', 'true');
+        else grid.removeAttribute('aria-busy');
+    }
+    if (grid) new MutationObserver(function () { hideIcons(); syncBusy(); }).observe(grid, { childList: true, subtree: true });
+    hideIcons(); syncBusy();
+})();
 </script>
 <script src="theme-switcher.js"></script>
 <script type="module" src="app-nav.js"></script>
