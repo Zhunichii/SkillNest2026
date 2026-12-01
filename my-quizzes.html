@@ -296,7 +296,7 @@ let allCourses = [];   // คอร์สที่ลงทะเบียน + 
 // ── Init ──
 (async function init() {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { window.location.href = '../login-page/login.html'; return; }
+    if (!user) { window.location.href = 'login-page/login.html'; return; }
     currentUser = user;
 
     // แสดง sidebar ตาม role
@@ -378,15 +378,15 @@ async function loadQuizzes() {
                 quizSection = `
                     <div class="quiz-meta"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> แบบทดสอบ ${quizCount} ข้อ</div>
                     ${hasScore ? `
-                        <div class="quiz-score-bar"><div class="quiz-score-fill" style="width:${pct}%${pct >= 100 ? ';background:var(--success)' : ''}"></div></div>
-                        <div class="quiz-score-label"><span>คะแนนล่าสุดของคุณ</span><span>${scoreData.score}/${scoreData.total} (${pct}%)</span></div>
+                        <div class="quiz-score-bar"><div class="quiz-score-fill" style="width:${Number(pct) || 0}%${(Number(pct) || 0) >= 100 ? ';background:var(--success)' : ''}"></div></div>
+                        <div class="quiz-score-label"><span>คะแนนล่าสุดของคุณ</span><span>${snEscapeHtml(String(scoreData.score))}/${snEscapeHtml(String(scoreData.total))} (${snEscapeHtml(String(pct))}%)</span></div>
                         <div class="quiz-card-actions">
-                            <a href="course-content.html?id=${course.id}&tab=quiz" class="btn-start-quiz" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> ดูผล / ทำส่วนที่เหลือ</a>
+                            <a href="course-content.html?id=${snEscapeHtml(encodeURIComponent(course.id))}&tab=quiz" class="btn-start-quiz" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span> ดูผล / ทำส่วนที่เหลือ</a>
                         </div>
                     ` : `
                         <p style="color:var(--text-dim);font-size:0.85rem;margin-bottom:0.5rem;">ยังไม่เคยทำแบบทดสอบ</p>
                         <div class="quiz-card-actions">
-                            <a href="course-content.html?id=${course.id}&tab=quiz" class="btn-start-quiz" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span> เริ่มทำแบบทดสอบ</a>
+                            <a href="course-content.html?id=${snEscapeHtml(encodeURIComponent(course.id))}&tab=quiz" class="btn-start-quiz" style="text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span> เริ่มทำแบบทดสอบ</a>
                         </div>
                     `}`;
             }
@@ -397,7 +397,7 @@ async function loadQuizzes() {
                 hwSection = `
                     <div class="quiz-meta" style="margin-top:${quizCount>0?'0.85rem':'0'};"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg></span> การบ้าน ${hwArr.length} ชิ้น — ส่งแล้ว ${hwDone}/${hwArr.length}</div>
                     <div class="quiz-card-actions">
-                        <a href="course-content.html?id=${course.id}&tab=homework" class="btn-start-quiz btn-secondary-quiz" style="text-decoration:none;text-align:center;display:flex;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg></span> ไปทำการบ้าน</a>
+                        <a href="course-content.html?id=${snEscapeHtml(encodeURIComponent(course.id))}&tab=homework" class="btn-start-quiz btn-secondary-quiz" style="text-decoration:none;text-align:center;display:flex;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg></span> ไปทำการบ้าน</a>
                     </div>`;
             }
 
@@ -405,14 +405,14 @@ async function loadQuizzes() {
             card.className = 'quiz-card';
             card.innerHTML = `
                 <div class="quiz-card-header">
-                    <h2 class="quiz-course-name">${escapeHtml(course.title || 'คอร์สเรียน')}</h2>
+                    <h2 class="quiz-course-name">${snEscapeHtml(course.title || 'คอร์สเรียน')}</h2>
                     <span class="quiz-count-badge">${quizCount > 0 ? quizCount + ' ข้อ' : hwArr.length + ' การบ้าน'}</span>
                 </div>
-                <div class="quiz-meta" style="margin-bottom:0.75rem;">${course.category || ''}${course.level ? ' • ' + course.level : ''}</div>
+                <div class="quiz-meta" style="margin-bottom:0.75rem;">${snEscapeHtml(course.category || '')}${course.level ? ' • ' + snEscapeHtml(course.level) : ''}</div>
                 ${quizSection}
                 ${hwSection}
                 <div class="quiz-card-actions" style="margin-top:0.75rem;">
-                    <a href="course-content.html?id=${course.id}" class="btn-go-lesson" title="ดูบทเรียน" style="text-decoration:none;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span> ไปที่บทเรียน</a>
+                    <a href="course-content.html?id=${snEscapeHtml(encodeURIComponent(course.id))}" class="btn-go-lesson" title="ดูบทเรียน" style="text-decoration:none;"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span> ไปที่บทเรียน</a>
                 </div>`;
             grid.appendChild(card);
         });
@@ -424,9 +424,6 @@ async function loadQuizzes() {
     }
 }
 
-function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
 </script>
 <script>
 // ============ A11Y (เพิ่มเติมแยก ไม่แก้ฟังก์ชันเดิม) ============
