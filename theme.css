@@ -691,3 +691,11 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: no-preference) {
     a, button, .card, .course-card, .quiz-card { transition-property: background-color, border-color, color, box-shadow, transform, opacity; }
 }
+/* SkillNest logo mark */
+.logo-icon, .sn-logo-icon, .brand-top > span:first-child {
+    display: inline-block !important; flex: none; width: 32px; height: 32px;
+    padding: 0 !important; font-size: 0 !important; line-height: 0 !important;
+    color: transparent !important;
+    background: url("logo-mark.svg") center / contain no-repeat !important;
+    border-radius: 0 !important; box-shadow: none !important;
+}
