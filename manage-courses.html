@@ -208,7 +208,7 @@
 
         // ตรวจสอบ Login
         const { data: { user } } = await supabase.auth.getUser();
-        if (!user) { window.location.href = '../login-page/login.html'; }
+        if (!user) { window.location.href = 'login-page/login.html'; }
         else {
             currentUser = user;
             const { data: profile } = await supabase.from('users').select('user_type').eq('id', user.id).single();
@@ -218,12 +218,6 @@
             } else {
                 loadMyCourses(user.id);
             }
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str ?? '';
-            return div.innerHTML;
         }
 
         const iconLessons = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
@@ -262,14 +256,14 @@
 
                 const dateStr = course.created_at ? new Date(course.created_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
                 const updatedStr = course.updated_at ? ` · แก้ไขล่าสุด ${new Date(course.updated_at).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}` : '';
-                const lessonCount = course.lessons?.length || 0;
-                const quizCount = course.quiz?.length || 0;
-                const hwCount = course.homework?.length || 0;
+                const lessonCount = Number(course.lessons?.length) || 0;
+                const quizCount = Number(course.quiz?.length) || 0;
+                const hwCount = Number(course.homework?.length) || 0;
 
                 card.innerHTML = `
                     <div class="card-info">
-                        <h2>${escapeHtml(course.title)}</h2>
-                        <p class="meta-line">หมวดหมู่: ${escapeHtml(course.category || '-')} · ระดับ: ${escapeHtml(course.level || 'ทั่วไป')}</p>
+                        <h2>${snEscapeHtml(course.title)}</h2>
+                        <p class="meta-line">หมวดหมู่: ${snEscapeHtml(course.category || '-')} · ระดับ: ${snEscapeHtml(course.level || 'ทั่วไป')}</p>
                         <p class="date-line">สร้าง: ${dateStr}${updatedStr}</p>
                         <div class="stats">
                             <span class="stat-badge">${iconLessons} ${lessonCount} บทเรียน</span>
@@ -278,11 +272,11 @@
                         </div>
                     </div>
                     <div class="card-actions">
-                        <a href="edit-course.html?id=${course.id}" class="btn btn-edit" aria-label="แก้ไขคอร์ส ${snEscapeHtml(course.title)}">
+                        <a href="edit-course.html?id=${snEscapeHtml(encodeURIComponent(course.id))}" class="btn btn-edit" aria-label="แก้ไขคอร์ส ${snEscapeHtml(course.title)}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
                             แก้ไข
                         </a>
-                        <button type="button" aria-label="ลบคอร์ส ${snEscapeHtml(course.title)}" class="btn btn-delete" data-id="${course.id}" data-title="${escapeHtml(course.title)}">
+                        <button type="button" aria-label="ลบคอร์ส ${snEscapeHtml(course.title)}" class="btn btn-delete" data-id="${snEscapeHtml(course.id)}" data-title="${snEscapeHtml(course.title)}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             ลบ
                         </button>
@@ -304,13 +298,14 @@
             });
             if (!ok) return;
 
+            const originalHtml = btnEl ? btnEl.innerHTML : '';
             if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'กำลังลบ...'; }
 
             // เช็ค creator_id ซ้ำในคำสั่งลบเองด้วย (ไม่ใช่การป้องกันจริง แค่กันเรียกผิดพลาด — ตัวป้องกันจริงคือ RLS policy บนฐานข้อมูล)
             const { error } = await supabase.from('courses').delete().eq('id', courseId).eq('creator_id', currentUser.id);
             if (error) {
                 toast('เกิดข้อผิดพลาด: ' + error.message, 'error');
-                if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'ลบ'; }
+                if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = originalHtml; }
                 return;
             }
             toast('ลบคอร์สสำเร็จ', 'success');
