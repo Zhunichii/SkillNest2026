@@ -255,9 +255,22 @@
         .p-option .p-icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
         .teacher-only-tab { display: none; }
 
+        /* ปุ่มที่เคยเป็น div: ล้างสไตล์ปุ่มของเบราว์เซอร์ ให้หน้าตาเหมือนเดิม */
+        button.sidebar-item, button.quick-link, button.theme-card, button.char-option, button.p-option { font-family:inherit; line-height:inherit; width:100%; }
+        button.sidebar-item { background:none; border:0; text-align:start; }
+        button.quick-link, button.theme-card { text-align:start; color:var(--text); }
+        button.color-swatch, button.avatar-badge { padding:0; font-family:inherit; line-height:inherit; text-align:start; }
+        button.theme-card, button.color-swatch { font-size:inherit; }
+        button.color-swatch { position:relative; }
+        /* พื้นที่กดขยายเป็น 48/44px โดยไม่เปลี่ยนขนาดวงกลมที่เห็น */
+        button.color-swatch::after, button.avatar-badge::after { content:''; position:absolute; inset:-8px; border-radius:50%; }
+        h1.page-title, h2.section-title { line-height:inherit; text-wrap:wrap; }
+
         /* ── Gemini voice picker ── */
-        .gemini-voice-opt { cursor: pointer; display: block; }
-        .gemini-voice-opt input { display: none; }
+        .gemini-voice-opt { cursor: pointer; display: block; position: relative; }
+        /* ซ่อนวงกลม radio แต่ยังกด Tab / ลูกศรถึงได้ */
+        .gemini-voice-opt input { position:absolute; opacity:0; width:1px; height:1px; min-height:0; margin:0; padding:0; pointer-events:none; }
+        .gemini-voice-opt input:focus-visible + .gemini-voice-card { outline:2px solid var(--primary-blue); outline-offset:2px; }
         .gemini-voice-card {
             background: var(--card); border: 1.5px solid var(--border);
             border-radius: var(--radius-md); padding: 12px; text-align: center;
@@ -347,6 +360,7 @@
             .sidebar-section { display:flex; gap:6px; margin:0; }
             .sidebar-label { display:none; }
             .sidebar-item { white-space:nowrap; flex-shrink:0; margin:0; }
+            button.sidebar-item { width:auto; }
             .content { padding:24px 20px; }
             .form-grid { grid-template-columns:1fr; } .page > * { min-width:0; } .section-card { min-width:0; overflow-x:auto; }
         }
@@ -373,29 +387,29 @@
     <aside class="sidebar sidebar-tabs">
         <div class="sidebar-section">
             <div class="sidebar-label">บัญชี</div>
-            <div class="sidebar-item active" data-tab="profile" onclick="switchTab('profile',this)">
+            <button type="button" class="sidebar-item active" data-tab="profile" onclick="switchTab('profile',this)" aria-current="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
                 โปรไฟล์
-            </div>
-            <div class="sidebar-item" data-tab="security" onclick="switchTab('security',this)">
+            </button>
+            <button type="button" class="sidebar-item" data-tab="security" onclick="switchTab('security',this)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 ความปลอดภัย
-            </div>
+            </button>
         </div>
         <div class="sidebar-section">
             <div class="sidebar-label">การตั้งค่า</div>
-            <div class="sidebar-item" data-tab="notifications" onclick="switchTab('notifications',this)">
+            <button type="button" class="sidebar-item" data-tab="notifications" onclick="switchTab('notifications',this)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 การแจ้งเตือน
-            </div>
-            <div class="sidebar-item" data-tab="theme" onclick="switchTab('theme',this)">
+            </button>
+            <button type="button" class="sidebar-item" data-tab="theme" onclick="switchTab('theme',this)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
                 ธีม & การแสดงผล
-            </div>
-            <div class="sidebar-item teacher-only-tab" id="avatarTab" data-tab="avatar" onclick="switchTab('avatar',this)">
+            </button>
+            <button type="button" class="sidebar-item teacher-only-tab" id="avatarTab" data-tab="avatar" onclick="switchTab('avatar',this)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><circle cx="18" cy="18" r="3"/><path d="m19.5 16.5-1 1-1-1"/></svg>
                 Avatar AI ของฉัน
-            </div>
+            </button>
         </div>
     </aside>
 
@@ -405,24 +419,24 @@
         <!-- ── Profile Tab ── -->
         <div id="tab-profile" class="tab-panel active">
             <div class="page-header">
-                <div class="page-title">โปรไฟล์</div>
+                <h1 class="page-title">โปรไฟล์</h1>
                 <div class="page-sub">จัดการข้อมูลส่วนตัวและรูปโปรไฟล์</div>
             </div>
 
             <div class="two-col">
             <div class="two-col-main">
             <div class="section-card">
-                <div class="section-title">
+                <h2 class="section-title">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
                     ข้อมูลส่วนตัว
-                </div>
+                </h2>
                 <div class="section-desc">ชื่อและข้อมูลที่แสดงในโปรไฟล์ของคุณ</div>
 
                 <!-- Avatar -->
                 <div class="avatar-section">
                     <div class="avatar-wrap">
                         <img id="profileAvatar" src="" alt="Avatar" class="avatar-img">
-                        <div class="avatar-badge" onclick="document.getElementById('avatarInput').click()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span></div>
+                        <button type="button" class="avatar-badge" aria-label="แก้ไข" onclick="document.getElementById('avatarInput').click()"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span></button>
                         <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarChange(this)">
                     </div>
                     <div class="avatar-info">
@@ -434,24 +448,24 @@
 
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>ชื่อ</label>
+                        <label for="firstName">ชื่อ</label>
                         <input type="text" id="firstName" placeholder="ชื่อของคุณ">
                     </div>
                     <div class="form-group">
-                        <label>นามสกุล</label>
+                        <label for="lastName">นามสกุล</label>
                         <input type="text" id="lastName" placeholder="นามสกุล">
                     </div>
                     <div class="form-group form-full">
-                        <label>อีเมล</label>
+                        <label for="emailField">อีเมล</label>
                         <input type="email" id="emailField" disabled>
                     </div>
                     <div class="form-group form-full">
-                        <label>แนะนำตัว (Bio)</label>
+                        <label for="bio">แนะนำตัว (Bio)</label>
                         <textarea id="bio" placeholder="สนใจ Data Science, Web Development..."></textarea>
                     </div>
                 </div>
 
-                <div id="profileMsg" class="msg"></div>
+                <div id="profileMsg" class="msg" role="status"></div>
                 <div style="margin-top:20px;">
                     <button class="btn btn-primary" onclick="saveProfile()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -497,14 +511,14 @@
                             <div class="quick-link-icon" style="background:var(--st-accent-bg);color:var(--st-accent-text);"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span></div>
                             <span>Quiz ของฉัน</span>
                         </a>
-                        <div class="quick-link" onclick="switchTab('security',document.querySelector('[data-tab=security]'))">
+                        <button type="button" class="quick-link" onclick="switchTab('security',document.querySelector('[data-tab=security]'))">
                             <div class="quick-link-icon" style="background:var(--st-accent-bg);color:var(--st-accent-text);"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></span></div>
                             <span>เปลี่ยนรหัสผ่าน</span>
-                        </div>
-                        <div class="quick-link" onclick="signOut()" style="color:var(--st-danger-text);">
+                        </button>
+                        <button type="button" class="quick-link" onclick="signOut()" style="color:var(--st-danger-text);">
                             <div class="quick-link-icon" style="background:var(--st-danger-bg);"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span></div>
                             <span>ออกจากระบบ</span>
-                        </div>
+                        </button>
                     </div>
                 </div>
 
@@ -515,31 +529,31 @@
         <!-- ── Security Tab ── -->
         <div id="tab-security" class="tab-panel">
             <div class="page-header">
-                <div class="page-title">ความปลอดภัย</div>
+                <h1 class="page-title">ความปลอดภัย</h1>
                 <div class="page-sub">จัดการรหัสผ่านและการเข้าสู่ระบบ</div>
             </div>
 
             <div class="section-card">
-                <div class="section-title">
+                <h2 class="section-title">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     เปลี่ยนรหัสผ่าน
-                </div>
+                </h2>
                 <div class="section-desc">รหัสผ่านควรมีอย่างน้อย 8 ตัวอักษรและมีตัวเลขปนด้วย</div>
 
                 <div class="form-grid" style="grid-template-columns:1fr;">
                     <div class="form-group">
-                        <label>รหัสผ่านใหม่</label>
+                        <label for="newPass">รหัสผ่านใหม่</label>
                         <input type="password" id="newPass" placeholder="••••••••" oninput="checkStrength(this.value)">
                         <div class="pw-strength"><div class="pw-bar" id="pwBar"></div></div>
                         <span id="pwHint" style="font-size:0.85rem;color:var(--text-dim);"></span>
                     </div>
                     <div class="form-group">
-                        <label>ยืนยันรหัสผ่านใหม่</label>
+                        <label for="confirmPass">ยืนยันรหัสผ่านใหม่</label>
                         <input type="password" id="confirmPass" placeholder="••••••••">
                     </div>
                 </div>
 
-                <div id="securityMsg" class="msg"></div>
+                <div id="securityMsg" class="msg" role="status"></div>
                 <div style="margin-top:20px;">
                     <button class="btn btn-primary" onclick="changePassword()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -549,7 +563,7 @@
             </div>
 
             <div class="section-card danger-zone">
-                <div class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></span> ออกจากระบบ</div>
+                <h2 class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></span> ออกจากระบบ</h2>
                 <div class="section-desc">ออกจากระบบจากอุปกรณ์นี้</div>
                 <button class="btn btn-danger" onclick="signOut()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -561,33 +575,33 @@
         <!-- ── Notifications Tab ── -->
         <div id="tab-notifications" class="tab-panel">
             <div class="page-header">
-                <div class="page-title">การแจ้งเตือน</div>
+                <h1 class="page-title">การแจ้งเตือน</h1>
                 <div class="page-sub">เลือกสิ่งที่ต้องการให้แจ้งเตือน</div>
             </div>
 
             <div class="section-card">
-                <div class="section-title">
+                <h2 class="section-title">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     การแจ้งเตือน
-                </div>
+                </h2>
                 <div class="section-desc">ตั้งค่าการแจ้งเตือนที่ต้องการรับ</div>
 
                 <div class="toggle-item">
                     <div>
-                        <div class="toggle-label">อัปเดตคอร์ส</div>
+                        <div class="toggle-label" id="lblNotifCourse">อัปเดตคอร์ส</div>
                         <div class="toggle-desc">แจ้งเตือนเมื่อมีบทเรียนใหม่หรือการอัปเดต</div>
                     </div>
-                    <label class="switch"><input type="checkbox" id="notifCourse" checked><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="notifCourse" aria-labelledby="lblNotifCourse" checked><span class="slider"></span></label>
                 </div>
                 <div class="toggle-item">
                     <div>
-                        <div class="toggle-label">การส่งงาน</div>
+                        <div class="toggle-label" id="lblNotifAssign">การส่งงาน</div>
                         <div class="toggle-desc">แจ้งเตือนก่อนถึงกำหนดส่งงาน 24 ชั่วโมง</div>
                     </div>
-                    <label class="switch"><input type="checkbox" id="notifAssign" checked><span class="slider"></span></label>
+                    <label class="switch"><input type="checkbox" id="notifAssign" aria-labelledby="lblNotifAssign" checked><span class="slider"></span></label>
                 </div>
 
-                <div id="notifMsg" class="msg"></div>
+                <div id="notifMsg" class="msg" role="status"></div>
                 <div style="margin-top:20px;">
                     <button class="btn btn-primary" onclick="saveNotifications()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
@@ -600,34 +614,34 @@
         <!-- ── Theme Tab ── -->
         <div id="tab-theme" class="tab-panel">
             <div class="page-header">
-                <div class="page-title">ธีม & การแสดงผล</div>
+                <h1 class="page-title">ธีม & การแสดงผล</h1>
                 <div class="page-sub">เลือกธีมสีที่เหมาะกับการมองเห็นของคุณ</div>
             </div>
 
             <div class="section-card">
-                <div class="section-title">
+                <h2 class="section-title">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
                     เลือกธีม
-                </div>
+                </h2>
                 <div class="section-desc">ธีมที่เลือกจะถูกบันทึกและใช้ในทุกหน้าของ SkillNest</div>
 
                 <div class="theme-grid">
-                    <div class="theme-card" data-theme-id="dark" onclick="selectTheme('dark',this)">
+                    <button type="button" class="theme-card" data-theme-id="dark" onclick="selectTheme('dark',this)">
                         <div class="theme-card-icon"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span></div>
                         <div>
                             <div class="theme-card-label">มืด (Dark)</div>
                             <div class="theme-card-desc">พื้นหลังสีเข้ม เหมาะกับการใช้งานตอนกลางคืน</div>
                         </div>
                         <div class="theme-card-check"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></div>
-                    </div>
-                    <div class="theme-card" data-theme-id="light" onclick="selectTheme('light',this)">
+                    </button>
+                    <button type="button" class="theme-card" data-theme-id="light" onclick="selectTheme('light',this)">
                         <div class="theme-card-icon"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></span></div>
                         <div>
                             <div class="theme-card-label">สว่าง (Light)</div>
                             <div class="theme-card-desc">พื้นหลังสีขาว เหมาะกับการใช้งานตอนกลางวัน</div>
                         </div>
                         <div class="theme-card-check"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></div>
-                    </div>
+                    </button>
                 </div>
                 <div class="theme-applied-msg" id="themeAppliedMsg"></div>
             </div>
@@ -636,7 +650,7 @@
         <!-- ── Avatar AI Tab ── -->
         <div id="tab-avatar" class="tab-panel">
             <div class="page-header">
-                <div class="page-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></span> Avatar AI ของฉัน</div>
+                <h1 class="page-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></span> Avatar AI ของฉัน</h1>
                 <div class="page-sub">ปรับแต่งตัวละคร AI ที่จะสอนในคอร์สของคุณ</div>
             </div>
 
@@ -645,83 +659,83 @@
 
                 <!-- Character selection -->
                 <div class="section-card">
-                    <div class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span> เลือกตัวละคร</div>
+                    <h2 class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg></span> เลือกตัวละคร</h2>
                     <div class="section-desc">เลือกรูปร่างหน้าตาของ Avatar AI ที่จะแสดงในคอร์สของคุณ</div>
                     <div class="char-grid" id="charGrid">
-                        <div class="char-option selected" data-char="professor" onclick="selectChar('professor',this)">
+                        <button type="button" class="char-option selected" data-char="professor" onclick="selectChar('professor',this)">
                             <span class="char-icon" data-char-svg="professor"></span>อาจารย์
-                        </div>
-                        <div class="char-option" data-char="scientist" onclick="selectChar('scientist',this)">
+                        </button>
+                        <button type="button" class="char-option" data-char="scientist" onclick="selectChar('scientist',this)">
                             <span class="char-icon" data-char-svg="scientist"></span>นักวิทยาศาสตร์
-                        </div>
-                        <div class="char-option" data-char="programmer" onclick="selectChar('programmer',this)">
+                        </button>
+                        <button type="button" class="char-option" data-char="programmer" onclick="selectChar('programmer',this)">
                             <span class="char-icon" data-char-svg="programmer"></span>โปรแกรมเมอร์
-                        </div>
-                        <div class="char-option" data-char="doctor" onclick="selectChar('doctor',this)">
+                        </button>
+                        <button type="button" class="char-option" data-char="doctor" onclick="selectChar('doctor',this)">
                             <span class="char-icon" data-char-svg="doctor"></span>หมอ/พยาบาล
-                        </div>
-                        <div class="char-option" data-char="artist" onclick="selectChar('artist',this)">
+                        </button>
+                        <button type="button" class="char-option" data-char="artist" onclick="selectChar('artist',this)">
                             <span class="char-icon" data-char-svg="artist"></span>ศิลปิน
-                        </div>
-                        <div class="char-option" data-char="chef" onclick="selectChar('chef',this)">
+                        </button>
+                        <button type="button" class="char-option" data-char="chef" onclick="selectChar('chef',this)">
                             <span class="char-icon" data-char-svg="chef"></span>เชฟ
-                        </div>
+                        </button>
                     </div>
                 </div>
 
                 <!-- Theme color -->
                 <div class="section-card">
-                    <div class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2a10 10 0 100 20 1.5 1.5 0 001-2.5 1.5 1.5 0 011-2.5H16a4 4 0 004-4A10 10 0 0012 2z"/></svg></span> สีธีม Avatar</div>
+                    <h2 class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2a10 10 0 100 20 1.5 1.5 0 001-2.5 1.5 1.5 0 011-2.5H16a4 4 0 004-4A10 10 0 0012 2z"/></svg></span> สีธีม Avatar</h2>
                     <div class="section-desc">สีที่ใช้กับกรอบ chat และ glow ของ Avatar</div>
                     <div class="color-grid" id="colorGrid">
-                        <div class="color-swatch selected" data-color="#8b5cf6" style="background:#8b5cf6" onclick="selectColor('#8b5cf6',this)" title="ม่วง"></div>
-                        <div class="color-swatch" data-color="#3b82f6" style="background:#3b82f6" onclick="selectColor('#3b82f6',this)" title="น้ำเงิน"></div>
-                        <div class="color-swatch" data-color="#10b981" style="background:#10b981" onclick="selectColor('#10b981',this)" title="เขียว"></div>
-                        <div class="color-swatch" data-color="#f59e0b" style="background:#f59e0b" onclick="selectColor('#f59e0b',this)" title="เหลือง"></div>
-                        <div class="color-swatch" data-color="#ef4444" style="background:#ef4444" onclick="selectColor('#ef4444',this)" title="แดง"></div>
-                        <div class="color-swatch" data-color="#06b6d4" style="background:#06b6d4" onclick="selectColor('#06b6d4',this)" title="ฟ้า"></div>
-                        <div class="color-swatch" data-color="#ec4899" style="background:#ec4899" onclick="selectColor('#ec4899',this)" title="ชมพู"></div>
-                        <div class="color-swatch" data-color="#f97316" style="background:#f97316" onclick="selectColor('#f97316',this)" title="ส้ม"></div>
+                        <button type="button" class="color-swatch selected" data-color="#8b5cf6" style="background:#8b5cf6" onclick="selectColor('#8b5cf6',this)" title="ม่วง"></button>
+                        <button type="button" class="color-swatch" data-color="#3b82f6" style="background:#3b82f6" onclick="selectColor('#3b82f6',this)" title="น้ำเงิน"></button>
+                        <button type="button" class="color-swatch" data-color="#10b981" style="background:#10b981" onclick="selectColor('#10b981',this)" title="เขียว"></button>
+                        <button type="button" class="color-swatch" data-color="#f59e0b" style="background:#f59e0b" onclick="selectColor('#f59e0b',this)" title="เหลือง"></button>
+                        <button type="button" class="color-swatch" data-color="#ef4444" style="background:#ef4444" onclick="selectColor('#ef4444',this)" title="แดง"></button>
+                        <button type="button" class="color-swatch" data-color="#06b6d4" style="background:#06b6d4" onclick="selectColor('#06b6d4',this)" title="ฟ้า"></button>
+                        <button type="button" class="color-swatch" data-color="#ec4899" style="background:#ec4899" onclick="selectColor('#ec4899',this)" title="ชมพู"></button>
+                        <button type="button" class="color-swatch" data-color="#f97316" style="background:#f97316" onclick="selectColor('#f97316',this)" title="ส้ม"></button>
                     </div>
                 </div>
 
                 <!-- Personality -->
                 <div class="section-card">
-                    <div class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span> บุคลิกของ Avatar</div>
+                    <h2 class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span> บุคลิกของ Avatar</h2>
                     <div class="section-desc">กำหนดสไตล์การสอนและโทนการพูด</div>
                     <div class="personality-grid" id="personalityGrid">
-                        <div class="p-option selected" data-p="friendly" onclick="selectPersonality('friendly',this)">
+                        <button type="button" class="p-option selected" data-p="friendly" onclick="selectPersonality('friendly',this)">
                             <span class="p-icon"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></span></span>เป็นกันเอง
-                        </div>
-                        <div class="p-option" data-p="strict" onclick="selectPersonality('strict',this)">
+                        </button>
+                        <button type="button" class="p-option" data-p="strict" onclick="selectPersonality('strict',this)">
                             <span class="p-icon"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/></svg></span></span>เป็นทางการ
-                        </div>
-                        <div class="p-option" data-p="funny" onclick="selectPersonality('funny',this)">
+                        </button>
+                        <button type="button" class="p-option" data-p="funny" onclick="selectPersonality('funny',this)">
                             <span class="p-icon">😄</span>ตลก/สนุก
-                        </div>
-                        <div class="p-option" data-p="socratic" onclick="selectPersonality('socratic',this)">
+                        </button>
+                        <button type="button" class="p-option" data-p="socratic" onclick="selectPersonality('socratic',this)">
                             <span class="p-icon">🤔</span>ถาม-ตอบ
-                        </div>
-                        <div class="p-option" data-p="motivator" onclick="selectPersonality('motivator',this)">
+                        </button>
+                        <button type="button" class="p-option" data-p="motivator" onclick="selectPersonality('motivator',this)">
                             <span class="p-icon">💪</span>กระตุ้น
-                        </div>
-                        <div class="p-option" data-p="simple" onclick="selectPersonality('simple',this)">
+                        </button>
+                        <button type="button" class="p-option" data-p="simple" onclick="selectPersonality('simple',this)">
                             <span class="p-icon"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg></span></span>เรียบง่าย
-                        </div>
+                        </button>
                     </div>
                 </div>
 
                 <!-- Name & greeting -->
                 <div class="section-card">
-                    <div class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> ชื่อและคำทักทาย</div>
+                    <h2 class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4Z"/></svg></span> ชื่อและคำทักทาย</h2>
                     <div class="section-desc">กำหนดชื่อ Avatar และประโยคแนะนำตัวที่นักเรียนจะได้ยิน</div>
                     <div class="form-grid" style="grid-template-columns:1fr;">
                         <div class="form-group">
-                            <label>ชื่อ Avatar (แสดงในห้องเรียน)</label>
+                            <label for="avatarName">ชื่อ Avatar (แสดงในห้องเรียน)</label>
                             <input type="text" id="avatarName" placeholder="เช่น อ.สมชาย, ดร.AI, มาสเตอร์">
                         </div>
                         <div class="form-group">
-                            <label>คำทักทายเมื่อนักเรียนเปิด Avatar</label>
+                            <label for="avatarGreeting">คำทักทายเมื่อนักเรียนเปิด Avatar</label>
                             <textarea id="avatarGreeting" rows="2" placeholder="เช่น สวัสดีครับ! ผมพร้อมช่วยสอนแล้ว มีคำถามอะไรไหมครับ?"></textarea>
                         </div>
                     </div>
@@ -729,7 +743,7 @@
 
                 <!-- Gemini Voice Picker -->
                 <div class="section-card" style="margin-top:0;">
-                    <div class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></span> เสียงพูดของ Avatar (Gemini)</div>
+                    <h2 class="section-title"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></span> เสียงพูดของ Avatar (Gemini)</h2>
                     <div class="section-desc">เลือกเสียงที่ Avatar AI จะใช้พูดกับนักเรียน — ใช้ Gemini Speech รองรับภาษาไทย</div>
 
                     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px;">
@@ -766,7 +780,7 @@
                     </div>
                 </div>
 
-                <div id="avatarMsg" class="msg"></div>
+                <div id="avatarMsg" class="msg" role="status"></div>
                 <button class="btn btn-primary" onclick="saveAvatarConfig()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                     บันทึก Avatar ของฉัน
@@ -1155,6 +1169,33 @@ window.saveAvatarConfig = async function() {
 
 supabase.auth.onAuthStateChange(e => { if (e === 'SIGNED_OUT') window.location.href = 'login-page/login.html'; });
 init();
+</script>
+<script>
+// ============ A11Y (เพิ่มเติมแยก ไม่แก้ฟังก์ชันเดิม) ============
+// - แท็บด้านข้าง: aria-current ตาม class .active
+// - การ์ดธีม / ตัวละคร / บุคลิก / สี: aria-pressed ตาม class .selected
+// - ไอคอนตกแต่ง: aria-hidden
+(function () {
+    function syncCurrent() {
+        document.querySelectorAll('.sidebar .sidebar-item').forEach(function (b) {
+            if (b.classList.contains('active')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+        });
+    }
+    function syncPressed() {
+        document.querySelectorAll('.theme-card, .char-option, .p-option, .color-swatch').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.classList.contains('selected') ? 'true' : 'false');
+        });
+    }
+    function hideIcons() {
+        document.querySelectorAll('.sidebar svg:not([aria-hidden]), .content svg:not([aria-hidden])').forEach(function (s) {
+            s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+        });
+    }
+    var root = document.querySelector('.page');
+    if (root) new MutationObserver(function () { syncCurrent(); syncPressed(); hideIcons(); })
+        .observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    syncCurrent(); syncPressed(); hideIcons();
+})();
 </script>
 <script src="theme-switcher.js"></script>
 <script type="module" src="app-nav.js"></script>
