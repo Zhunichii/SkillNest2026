@@ -677,8 +677,8 @@ function updateAll() {
 // ── Stats ──
 function renderStats(enrolls, subs, quiz) {
     const done    = enrolls.filter(e => (e.progress||0) >= 100).length;
-    const avgProg = enrolls.length ? Math.round(enrolls.reduce((s,e)=>s+(e.progress||0),0)/enrolls.length) : 0;
-    const avgQuiz = quiz.length ? Math.round(quiz.reduce((s,q)=>s+(q.pct||0),0)/quiz.length) : 0;
+    const avgProg = enrolls.length ? Math.round(enrolls.reduce((s,e)=>s+(Number(e.progress)||0),0)/enrolls.length) : 0;
+    const avgQuiz = quiz.length ? Math.round(quiz.reduce((s,q)=>s+(Number(q.pct)||0),0)/quiz.length) : 0;
     const pending = subs.filter(s => s.status==='submitted').length;
 
     document.getElementById('statsGrid').innerHTML = `
@@ -720,7 +720,7 @@ function renderProgressList(enrolls, courses) {
     const colors = ['var(--primary-blue)'];
     el.innerHTML = courses.map((c,i) => {
         const ce   = enrolls.filter(e => e.course_id===c.id);
-        const avg  = ce.length ? Math.round(ce.reduce((s,e)=>s+(e.progress||0),0)/ce.length) : 0;
+        const avg  = ce.length ? Math.round(ce.reduce((s,e)=>s+(Number(e.progress)||0),0)/ce.length) : 0;
         const done = ce.filter(e=>(e.progress||0)>=100).length;
         return `<div class="progress-item">
             <div class="progress-row">
@@ -996,7 +996,7 @@ function renderStudentScoreTable(enrolls, subs, quiz, courses) {
         const qz = quiz.find(q => q.user_id === e.user_id && q.course_id === e.course_id);
         const mySubs = subs.filter(s => s.user_id === e.user_id && s.course_id === e.course_id);
         const gradedSubs = mySubs.filter(s => s.status === 'graded' && s.grade != null);
-        const hwAvg = gradedSubs.length ? Math.round(gradedSubs.reduce((s,x) => s+(x.grade||0), 0)/gradedSubs.length) : null;
+        const hwAvg = gradedSubs.length ? Math.round(gradedSubs.reduce((s,x) => s+(Number(x.grade)||0), 0)/gradedSubs.length) : null;
         const pendingCount = mySubs.filter(s => s.status === 'submitted').length + (qz && qz.needs_review ? 1 : 0);
         const statusCls = pct>=100?'status-done':pct>0?'status-progress':'status-new';
         const statusLbl = pct>=100?'จบแล้ว':pct>0?'กำลังเรียน':'ยังไม่เริ่ม';
@@ -1042,9 +1042,9 @@ window.openStudentDetail = function(userId) {
     // สรุปภาพรวมข้ามทุกคอร์สของนักเรียนคนนี้
     const myQuizAll = allQuiz.filter(q => q.user_id === userId);
     const mySubsAll = allSubs.filter(s => s.user_id === userId);
-    const avgProgress = myEnrolls.length ? Math.round(myEnrolls.reduce((s,e)=>s+(e.progress||0),0)/myEnrolls.length) : 0;
+    const avgProgress = myEnrolls.length ? Math.round(myEnrolls.reduce((s,e)=>s+(Number(e.progress)||0),0)/myEnrolls.length) : 0;
     const totalPending = mySubsAll.filter(s=>s.status==='submitted').length + myQuizAll.filter(q=>q.needs_review).length;
-    const totalWatchMin = Math.round(myEnrolls.reduce((s,e)=>s+(e.watch_seconds||0),0)/60);
+    const totalWatchMin = Math.round(myEnrolls.reduce((s,e)=>s+(Number(e.watch_seconds)||0),0)/60);
 
     let html = `
     <div class="sd-summary-grid">
@@ -1168,11 +1168,11 @@ window.analyzeStudentWithAI = async function(userId) {
     // เพื่อนร่วมคอร์สเดียวกัน (ไม่รวมนักเรียนคนนี้เอง) — ใช้เทียบค่าเฉลี่ยแบบยุติธรรม (คอร์สเดียวกันเท่านั้น ไม่ใช่ค่าเฉลี่ยรวมทุกคอร์สในระบบ)
     const peerEnrolls = allEnrolls.filter(e => myCourseIds.includes(e.course_id) && e.user_id !== userId);
     const peerQuiz     = allQuiz.filter(q => myCourseIds.includes(q.course_id) && q.user_id !== userId);
-    const classAvgProgress = peerEnrolls.length ? Math.round(peerEnrolls.reduce((s,e)=>s+(e.progress||0),0)/peerEnrolls.length) : null;
-    const classAvgQuiz     = peerQuiz.length ? Math.round(peerQuiz.reduce((s,q)=>s+(q.pct||0),0)/peerQuiz.length) : null;
+    const classAvgProgress = peerEnrolls.length ? Math.round(peerEnrolls.reduce((s,e)=>s+(Number(e.progress)||0),0)/peerEnrolls.length) : null;
+    const classAvgQuiz     = peerQuiz.length ? Math.round(peerQuiz.reduce((s,q)=>s+(Number(q.pct)||0),0)/peerQuiz.length) : null;
 
-    const myAvgProgress = myEnrolls.length ? Math.round(myEnrolls.reduce((s,e)=>s+(e.progress||0),0)/myEnrolls.length) : 0;
-    const myAvgQuiz      = myQuizAll.length ? Math.round(myQuizAll.reduce((s,q)=>s+(q.pct||0),0)/myQuizAll.length) : null;
+    const myAvgProgress = myEnrolls.length ? Math.round(myEnrolls.reduce((s,e)=>s+(Number(e.progress)||0),0)/myEnrolls.length) : 0;
+    const myAvgQuiz      = myQuizAll.length ? Math.round(myQuizAll.reduce((s,q)=>s+(Number(q.pct)||0),0)/myQuizAll.length) : null;
     const pendingCount   = mySubsAll.filter(s=>s.status==='submitted').length + myQuizAll.filter(q=>q.needs_review).length;
 
     const courseDetails = myEnrolls.map(e => {
@@ -1306,7 +1306,7 @@ async function renderEvalCard() {
         return;
     }
 
-    const avg = arr => arr.length ? (arr.reduce((s,v)=>s+v,0)/arr.length).toFixed(1) : '-';
+    const avg = arr => arr.length ? (arr.reduce((s,v)=>s+(Number(v)||0),0)/arr.length).toFixed(1) : '-';
     const teacherAvg = avg(evals.map(e => e.teacher_rating).filter(Boolean));
     const courseAvg  = avg(evals.map(e => e.course_rating).filter(Boolean));
 
@@ -1433,7 +1433,7 @@ function renderQuizSummary(quiz, courses) {
 
     const rows = courses.map(c => {
         const cq  = quiz.filter(q=>q.course_id===c.id);
-        const avg = cq.length ? Math.round(cq.reduce((s,q)=>s+(q.pct||0),0)/cq.length) : null;
+        const avg = cq.length ? Math.round(cq.reduce((s,q)=>s+(Number(q.pct)||0),0)/cq.length) : null;
         const cls = avg===null?'badge-yellow':avg>=75?'badge-green':avg>=40?'badge-yellow':'badge-red';
         const label = avg===null?'ยังไม่มีข้อมูล':avg>=75?`ดีมาก (${avg}%)`:avg>=40?`ควรทบทวน (${avg}%)`:`ต้องพัฒนา (${avg}%)`;
         const title = c.title.length>18 ? c.title.slice(0,18)+'…' : c.title;
@@ -1451,11 +1451,11 @@ function renderBarChart(enrolls, courses) {
     const labels = courses.map(c => c.title.length>14?c.title.slice(0,14)+'…':c.title);
     const progData = courses.map(c => {
         const ce = enrolls.filter(e=>e.course_id===c.id);
-        return ce.length ? Math.round(ce.reduce((s,e)=>s+(e.progress||0),0)/ce.length) : 0;
+        return ce.length ? Math.round(ce.reduce((s,e)=>s+(Number(e.progress)||0),0)/ce.length) : 0;
     });
     const watchData = courses.map(c => {
         const ce = enrolls.filter(e=>e.course_id===c.id);
-        const totalSec = ce.reduce((s,e)=>s+(e.watch_seconds||0),0);
+        const totalSec = ce.reduce((s,e)=>s+(Number(e.watch_seconds)||0),0);
         return ce.length ? Math.round(totalSec/60/ce.length) : 0;
     });
 
@@ -1488,14 +1488,14 @@ window.runAI = async function() {
     el.innerHTML = '<div class="ai-spinner"><div class="spinner-sm"></div><span>Groq LLaMA กำลังวิเคราะห์...</span></div>';
 
     const done    = enrolls.filter(e=>(e.progress||0)>=100).length;
-    const avgProg = enrolls.length ? Math.round(enrolls.reduce((s,e)=>s+(e.progress||0),0)/enrolls.length) : 0;
-    const avgQuiz = quiz.length ? Math.round(quiz.reduce((s,q)=>s+(q.pct||0),0)/quiz.length) : 0;
+    const avgProg = enrolls.length ? Math.round(enrolls.reduce((s,e)=>s+(Number(e.progress)||0),0)/enrolls.length) : 0;
+    const avgQuiz = quiz.length ? Math.round(quiz.reduce((s,q)=>s+(Number(q.pct)||0),0)/quiz.length) : 0;
     const pending = subs.filter(s=>s.status==='submitted').length;
 
     const details = courses.map(c => {
         const ce = enrolls.filter(e=>e.course_id===c.id);
         const cq = quiz.filter(q=>q.course_id===c.id);
-        return `"${c.title}": นักเรียน ${ce.length} คน, progress เฉลี่ย ${ce.length?Math.round(ce.reduce((s,e)=>s+(e.progress||0),0)/ce.length):0}%, quiz เฉลี่ย ${cq.length?Math.round(cq.reduce((s,q)=>s+(q.pct||0),0)/cq.length):0}%`;
+        return `"${c.title}": นักเรียน ${ce.length} คน, progress เฉลี่ย ${ce.length?Math.round(ce.reduce((s,e)=>s+(Number(e.progress)||0),0)/ce.length):0}%, quiz เฉลี่ย ${cq.length?Math.round(cq.reduce((s,q)=>s+(Number(q.pct)||0),0)/cq.length):0}%`;
     }).join('\n');
 
     const prompt = `คุณเป็น AI ช่วยวิเคราะห์ผลการสอนสำหรับครูบน SkillNest
