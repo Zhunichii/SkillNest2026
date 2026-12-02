@@ -194,6 +194,14 @@
         .signup-link { color: var(--auth-link); font-weight: 500; margin-left: 4px; text-underline-offset: 3px; }
         .signup-link:hover { color: var(--text-main); }
 
+        /* "Forgot password?" under the password field, right-aligned; 44px tall hit area */
+        .forgot-link {
+            display: flex; align-items: center; width: fit-content; min-height: 44px;
+            margin: -12px 0 -4px auto;
+            color: var(--auth-link); font-size: 0.875rem; font-weight: 500; text-underline-offset: 3px;
+        }
+        .forgot-link:hover { color: var(--text-main); }
+
         @media (max-width: 480px) {
             .auth-card { padding: 28px 20px; border-radius: var(--radius-lg); }
         }
@@ -258,6 +266,7 @@
                         <label class="input-label" for="password">รหัสผ่าน</label>
                         <input type="password" id="password" class="input-field" placeholder="••••••••" autocomplete="current-password" required>
                     </div>
+                    <a href="forgot-password.html" class="forgot-link">ลืมรหัสผ่าน?</a>
 
                     <div class="error-message" id="errorMessage" role="alert" aria-live="polite"></div>
 
