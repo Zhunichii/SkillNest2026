@@ -710,7 +710,7 @@ function computeBadges(enrollments, quizScores) {
     const totalEnrolled = enrollments.length;
     const completed = enrollments.filter(e => calcCoursePct(e) >= 100).length;
     const avgQuiz = quizScores.length
-        ? Math.round(quizScores.reduce((s, q) => s + (q.pct || 0), 0) / quizScores.length)
+        ? Math.round(quizScores.reduce((s, q) => s + (Number(q.pct) || 0), 0) / quizScores.length)
         : 0;
 
     return [
@@ -823,7 +823,7 @@ async function loadLearningData() {
 // ไปดูรายละเอียดเจาะลึกของคอร์สนั้น (เชื่อมกับแท็บ "ผลการเรียนของฉัน" ใน course-content.html)
 window.goToCourseResults = function(courseId) {
     if (!courseId) return;
-    window.location.href = `course-content.html?id=${courseId}&tab=results`;
+    window.location.href = `course-content.html?id=${encodeURIComponent(courseId)}&tab=results`;
 };
 
 // ===== ส่วนที่ขึ้นกับ filter เวลา: stat cards, course progress list, bar chart =====
@@ -839,7 +839,7 @@ function renderFilteredStats() {
 
     // "เวลาเรียนรวม" เก็บเป็นยอดสะสมในตาราง enrollments ไม่มี timestamp รายครั้ง เลยกรองตามช่วงเวลาไม่ได้แม่นยำ
     // จึงแสดงเป็นยอดสะสมทั้งหมดเสมอ (ไม่ขึ้นกับ filter) และบอกไว้ให้ชัดเจนกันเข้าใจผิด
-    const totalWatchSec = enrList.reduce((s, e) => s + (e.watch_seconds || 0), 0);
+    const totalWatchSec = enrList.reduce((s, e) => s + (Number(e.watch_seconds) || 0), 0);
     let displayTime;
     if (totalWatchSec >= 3600) displayTime = `${(totalWatchSec / 3600).toFixed(1)} ชม.`;
     else if (totalWatchSec >= 60) displayTime = `${Math.floor(totalWatchSec / 60)} นาที`;
@@ -847,7 +847,7 @@ function renderFilteredStats() {
     else displayTime = '0 นาที';
 
     const avgQuiz = quizList.length
-        ? Math.round(quizList.reduce((s, q) => s + (q.pct || 0), 0) / quizList.length)
+        ? Math.round(quizList.reduce((s, q) => s + (Number(q.pct) || 0), 0) / quizList.length)
         : 0;
 
     // ===== STAT CARDS =====
@@ -900,7 +900,7 @@ function renderFilteredStats() {
                 : pct > 0 ? `<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span> ${done}/${total} บท`
                 : '<span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span> ยังไม่เริ่ม';
             return `<div class="progress-item" style="cursor:default;">
-                <div class="progress-row" role="link" tabindex="0" onclick="goToCourseResults('${e.course_id}')" style="cursor:pointer;" title="ดูรายละเอียดเจาะลึกของคอร์สนี้">
+                <div class="progress-row" role="link" tabindex="0" data-course-id="${snEscapeHtml(e.course_id)}" onclick="goToCourseResults(this.dataset.courseId)" style="cursor:pointer;" title="ดูรายละเอียดเจาะลึกของคอร์สนี้">
                     <span>${snEscapeHtml(title)}</span>
                     <span style="display:flex;gap:8px;align-items:center;">
                         <span style="font-size:var(--text-xs);color:var(--text-dim);">${statusText}</span>
@@ -908,11 +908,11 @@ function renderFilteredStats() {
                         <span style="color:var(--text-dim);">›</span>
                     </span>
                 </div>
-                <div class="progress-track" onclick="goToCourseResults('${e.course_id}')" style="cursor:pointer;"><div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--success)' : color}"></div></div>
+                <div class="progress-track" data-course-id="${snEscapeHtml(e.course_id)}" onclick="goToCourseResults(this.dataset.courseId)" style="cursor:pointer;"><div class="progress-fill" style="width:${pct}%;background:${pct >= 100 ? 'var(--success)' : color}"></div></div>
                 <div style="margin-top:6px;">
-                    <button type="button" aria-expanded="false" aria-controls="course-ai-${e.course_id}" onclick="event.stopPropagation(); toggleCourseAIAnalysis('${e.course_id}', ${snEscapeHtml(JSON.stringify(title))})"
+                    <button type="button" aria-expanded="false" aria-controls="course-ai-${snEscapeHtml(e.course_id)}" data-course-id="${snEscapeHtml(e.course_id)}" data-title="${snEscapeHtml(title)}" onclick="event.stopPropagation(); toggleCourseAIAnalysis(this.dataset.courseId, this.dataset.title)"
                         style="background:none;border:none;color:var(--ln-accent-text);cursor:pointer;font-family:inherit;font-size:0.85rem;min-height:44px;padding:0 4px;margin-left:-4px;display:inline-flex;align-items:center;gap:6px;border-radius:var(--radius-sm);"><span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></span> วิเคราะห์คอร์สนี้แยก</button>
-                    <div id="course-ai-${e.course_id}" aria-live="polite" style="display:none;margin-top:6px;background:var(--ln-accent-bg);border:1px solid var(--ln-accent-line);border-radius:var(--radius-md);padding:10px 12px;"></div>
+                    <div id="course-ai-${snEscapeHtml(e.course_id)}" aria-live="polite" style="display:none;margin-top:6px;background:var(--ln-accent-bg);border:1px solid var(--ln-accent-line);border-radius:var(--radius-md);padding:10px 12px;"></div>
                 </div>
             </div>`;
         }).join('');
@@ -978,7 +978,7 @@ function renderHomeworkFollowup() {
             ? `<span class="followup-badge" style="background:var(--ln-danger-bg);color:var(--ln-danger-text);border:1px solid color-mix(in srgb,var(--danger) 25%,transparent);">ยังไม่ส่ง</span>`
             : `<span class="followup-badge" style="background:var(--ln-warn-bg);color:var(--ln-warn-text);border:1px solid color-mix(in srgb,var(--warning) 25%,transparent);">รอครูตรวจ</span>`;
         const deadlineTxt = it.deadline ? ` • กำหนดส่ง ${new Date(it.deadline).toLocaleDateString('th-TH')}` : '';
-        return `<div class="followup-row" role="link" tabindex="0" onclick="goToCourseResults('${it.courseId}')">
+        return `<div class="followup-row" role="link" tabindex="0" data-course-id="${snEscapeHtml(it.courseId)}" onclick="goToCourseResults(this.dataset.courseId)">
             <div>
                 <div>${snEscapeHtml(it.hwTitle)}</div>
                 <div class="followup-course">${snEscapeHtml(it.courseTitle)}${deadlineTxt}</div>
@@ -1006,12 +1006,12 @@ function renderQuizListByCourse() {
         const enr = _rawEnrollments.find(e => e.course_id === q.course_id);
         const title = enr?.courses?.title || 'คอร์สไม่ระบุชื่อ';
         const lvl = getLevel(q.pct || 0);
-        return `<div class="quizlist-row" role="link" tabindex="0" onclick="goToCourseResults('${q.course_id}')">
+        return `<div class="quizlist-row" role="link" tabindex="0" data-course-id="${snEscapeHtml(q.course_id)}" onclick="goToCourseResults(this.dataset.courseId)">
             <div>
                 <div>${snEscapeHtml(title)}</div>
-                <div class="followup-course">${q.score}/${q.total} คะแนน${q.needs_review ? ' • รอตรวจบางข้อ' : ''}</div>
+                <div class="followup-course">${snEscapeHtml(String(q.score))}/${snEscapeHtml(String(q.total))} คะแนน${q.needs_review ? ' • รอตรวจบางข้อ' : ''}</div>
             </div>
-            <span class="quizlist-pct skill-badge ${lvl.cls}">${q.pct}%</span>
+            <span class="quizlist-pct skill-badge ${lvl.cls}">${snEscapeHtml(String(q.pct))}%</span>
         </div>`;
     }).join('');
 }
@@ -1043,7 +1043,7 @@ async function runAIAnalysis(enrollments, quizScores, aiBox) {
     }));
 
     const avgPct = quizScores.length
-        ? Math.round(quizScores.reduce((s, q) => s + (q.pct || 0), 0) / quizScores.length)
+        ? Math.round(quizScores.reduce((s, q) => s + (Number(q.pct) || 0), 0) / quizScores.length)
         : null;
 
     const prompt = `คุณเป็น AI ผู้ช่วยวิเคราะห์การเรียนรู้สำหรับแพลตฟอร์ม SkillNest
@@ -1160,7 +1160,7 @@ window.toggleCourseAIAnalysis = async function(courseId, courseTitle) {
     } catch (e) {
         console.error('toggleCourseAIAnalysis error:', e);
         box.innerHTML = `<div style="color:var(--text-dim);font-size:0.85rem;">วิเคราะห์ไม่สำเร็จในขณะนี้
-            <button onclick="delete document.getElementById('course-ai-${courseId}').dataset.loaded; toggleCourseAIAnalysis('${courseId}', ${snEscapeHtml(JSON.stringify(courseTitle))})"
+            <button data-course-id="${snEscapeHtml(courseId)}" data-title="${snEscapeHtml(courseTitle)}" onclick="delete document.getElementById('course-ai-' + this.dataset.courseId).dataset.loaded; toggleCourseAIAnalysis(this.dataset.courseId, this.dataset.title)"
                 style="background:none;border:none;color:var(--ln-accent-text);cursor:pointer;text-decoration:underline;">ลองใหม่</button></div>`;
     }
 };
