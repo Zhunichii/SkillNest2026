@@ -1966,6 +1966,8 @@ async function initCourseContent() {
             // loadCourseData แล้วค่อย loadProgress (ต้องรู้ lessons.length ก่อน)
             await loadCourseData();
             await loadProgress(user.id, courseId);
+            // วาดรายการบทเรียนอีกครั้งหลังโหลดความคืบหน้า — ไม่งั้นบทที่ปลดล็อกแล้วยังขึ้นไอคอนล็อกค้างจนกว่าจะเรียนจบบทถัดไป
+            if (currentCourse?.lessons?.length) renderLessonList(currentCourse.lessons);
         }
     }
 }
@@ -2276,6 +2278,9 @@ window.toggleAvatarVoiceSettings = function() {
 
 function buildVoiceSettingsPanel() {
     const saved = getAvatarVoiceSettings();
+    // ค่าจาก localStorage ใส่ลง HTML: บังคับเป็นตัวเลข (ค่าที่ไม่ใช่ตัวเลขใช้ค่าเริ่มต้นเดิม 0.92 / 1.0)
+    const rateNum   = Number.isFinite(Number(saved.rate))   ? Number(saved.rate)   : 0.92;
+    const volumeNum = Number.isFinite(Number(saved.volume)) ? Number(saved.volume) : 1.0;
 
     const panel = document.createElement('div');
     panel.id    = 'avatarVoiceSettingsPanel';
@@ -2303,17 +2308,17 @@ function buildVoiceSettingsPanel() {
         </div>
 
         <label style="font-size:0.85rem;color:var(--text-dim);display:block;margin-bottom:4px;">
-            ความเร็ว: <span id="rateVal">${saved.rate}</span>x
+            ความเร็ว: <span id="rateVal">${rateNum}</span>x
         </label>
-        <input type="range" min="0.5" max="1.8" step="0.1" value="${saved.rate}"
+        <input type="range" min="0.5" max="1.8" step="0.1" value="${rateNum}"
             style="width:100%;accent-color:var(--primary-blue);margin-bottom:10px;"
             oninput="document.getElementById('rateVal').textContent=this.value"
             id="rateSlider">
 
         <label style="font-size:0.85rem;color:var(--text-dim);display:block;margin-bottom:4px;">
-            ความดัง: <span id="volumeVal">${saved.volume}</span>
+            ความดัง: <span id="volumeVal">${volumeNum}</span>
         </label>
-        <input type="range" min="0" max="1" step="0.1" value="${saved.volume}"
+        <input type="range" min="0" max="1" step="0.1" value="${volumeNum}"
             style="width:100%;accent-color:var(--primary-blue);margin-bottom:14px;"
             oninput="document.getElementById('volumeVal').textContent=this.value"
             id="volumeSlider">
@@ -3442,7 +3447,7 @@ function renderImageViewer(container, fileUrl, title) {
                 ${safeHttpsUrl(fileUrl) ? `<img src="${snEscapeHtml(safeHttpsUrl(fileUrl))}" alt="${snEscapeHtml(title)}"
                     style="max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;
                     box-shadow:var(--shadow-md);"
-                    onerror="this.parentElement.innerHTML='<div style=\'color:var(--cc-danger-text);text-align:center;\'>⊗ ไม่สามารถโหลดรูปภาพได้</div>';" />` : ''}
+                    onerror="this.parentElement.innerHTML='<div style=\\'color:var(--cc-danger-text);text-align:center;\\'>⊗ ไม่สามารถโหลดรูปภาพได้</div>';" />` : ''}
             </div>
         </div>
     `;
@@ -4153,7 +4158,7 @@ async function renderResultsTab() {
     const qz = cachedQuizScoreRow;
     const gradedHw   = cachedMySubmissions.filter(s => s.status === 'graded' && s.grade != null);
     const pendingHw  = cachedMySubmissions.filter(s => s.status === 'submitted');
-    const hwAvg      = gradedHw.length ? Math.round(gradedHw.reduce((s,x)=>s+(x.grade||0),0)/gradedHw.length) : null;
+    const hwAvg      = gradedHw.length ? Math.round(gradedHw.reduce((s,x)=>s+(Number(x.grade)||0),0)/gradedHw.length) : null;
     const totalHwCount = (currentCourse.homework || []).length;
 
     // หา insight ง่ายๆ: บทที่ตอบผิดเยอะสุดใน Quiz ควรกลับไปทบทวน
