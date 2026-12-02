@@ -1488,7 +1488,7 @@
                         </div>
                         <div class="course-info">
                             <div class="course-title">${snEscapeHtml(course.title)}</div>
-                            <div class="course-subtitle">${snEscapeHtml(String(categoryMap[course.category]||course.category))} • ${snEscapeHtml(String(levelMap[course.level]||course.level))}</div>
+                            <div class="course-subtitle">${snEscapeHtml(String(categoryMap[course.category]||course.category||'-'))} • ${snEscapeHtml(String(levelMap[course.level]||course.level||'-'))}</div>
                             <div class="course-author">${snEscapeHtml(creatorName)}</div>
                             <div class="progress-section">
                                 <div class="progress-label"><span>ความคืบหน้า</span><span>0%</span></div>
@@ -1704,7 +1704,7 @@
                         </div>
                         <div class="course-info">
                             <div class="course-title">${snEscapeHtml(course.title)}</div>
-                            <div class="course-subtitle">${snEscapeHtml(String(categoryMap[course.category]||course.category))} • ${snEscapeHtml(String(levelMap[course.level]||course.level))}</div>
+                            <div class="course-subtitle">${snEscapeHtml(String(categoryMap[course.category]||course.category||'-'))} • ${snEscapeHtml(String(levelMap[course.level]||course.level||'-'))}</div>
                             <div class="course-author">${snEscapeHtml(creatorName)}</div>
                             <div style="margin-top:auto;">${btnHtml}</div>
                         </div>`;
