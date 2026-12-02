@@ -941,9 +941,11 @@ function renderHomeworkFollowup() {
     if (!el) return;
 
     const items = [];
+    let totalHomework = 0;   // นับการบ้านทั้งหมดในคอร์สที่สมัคร — ใช้แยก "ยังไม่มีการบ้าน" ออกจาก "ทำครบแล้ว"
     _rawEnrollments.forEach(e => {
         const course = e.courses;
         if (!course || !Array.isArray(course.homework)) return;
+        totalHomework += course.homework.length;
         course.homework.forEach((hw, idx) => {
             const sub = _rawSubmissions.find(s => s.course_id === e.course_id && s.homework_index === idx);
             if (!sub) {
@@ -953,6 +955,15 @@ function renderHomeworkFollowup() {
             }
         });
     });
+
+    // ผู้ใช้ใหม่ / คอร์สที่สมัครยังไม่มีการบ้านเลย — ไม่ใช่ "ทำครบแล้ว"
+    if (totalHomework === 0) {
+        el.innerHTML = emptyState({
+            title: 'ยังไม่มีการบ้าน',
+            text: 'การบ้านจากคอร์สที่สมัครจะมาแสดงที่นี่'
+        });
+        return;
+    }
 
     if (items.length === 0) {
         el.innerHTML = '<div style="color:var(--text-dim);font-size:0.9rem;">ไม่มีงานค้าง ทำได้ครบทุกอย่างแล้ว <span class="sn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.8 11.3L2 22l10.7-3.79"/><path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01M4 15h.01M4 10h.01M10 3h.01"/><path d="M14.5 4.5L18 2l1 3.5L22.5 7l-2.5 1.5L21 12l-3.5-2-1.5 3.5-2-3-4 1 1.5-4-3-2 4-.5z"/></svg></span></div>';
