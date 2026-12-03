@@ -105,14 +105,15 @@
             transition: border-color 160ms var(--ease);
         }
         .profile-dropdown-btn:hover { border-color: var(--text-dim); }
+        /* Same look as the app-nav.js profile menu (.sn-menu) used on the app pages */
         .dropdown-menu {
-            display: none; position: absolute; top: 44px; right: 0; min-width: 192px; padding: 4px;
-            background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 12px;
-            box-shadow: var(--ln-float);
+            display: none; position: absolute; top: 44px; right: 0; min-width: 190px; padding: 6px;
+            background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         }
         .dropdown-menu.show { display: block; }
-        .dropdown-item { display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; color: var(--text-dim); text-decoration: none; cursor: pointer; font-size: 14px; transition: background-color 120ms var(--ease), color 120ms var(--ease); }
-        .dropdown-item:hover { background: var(--ln-raised); color: var(--text-main); }
+        .dropdown-item { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; cursor: pointer; font-family: var(--font-body); font-size: 0.9rem; }
+        .dropdown-item:hover { background: var(--card-hover); }
 
         .nav-menu-btn { display: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; color: var(--text-main); cursor: pointer; align-items: center; justify-content: center; }
         .nav-menu-btn .ic { width: 18px; height: 18px; }
