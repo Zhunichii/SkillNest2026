@@ -112,7 +112,8 @@
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
         }
         .dropdown-menu.show { display: block; }
-        .dropdown-item { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-md); color: var(--text-main); text-decoration: none; cursor: pointer; font-family: var(--font-body); font-size: 0.9rem; }
+        /* Links and the log-out <button> look the same */
+        .dropdown-item { display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: none; color: var(--text-main); text-align: start; text-decoration: none; cursor: pointer; font: inherit; font-family: var(--font-body); font-size: 0.9rem; letter-spacing: inherit; }
         .dropdown-item:hover { background: var(--card-hover); }
 
         .nav-menu-btn { display: none; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--line-strong); background: transparent; color: var(--text-main); cursor: pointer; align-items: center; justify-content: center; }
@@ -442,13 +443,13 @@
                 <button class="btn-login" id="loginBtn" style="display: block;">เข้าสู่ระบบ</button>
                 <div class="user-profile" id="userProfile" style="display: none;">
                     <span class="user-name" id="displayName"></span>
-                    <button aria-label="เมนูโปรไฟล์" class="profile-dropdown-btn" id="profileDropdownBtn">
+                    <button aria-label="เมนูโปรไฟล์" class="profile-dropdown-btn" id="profileDropdownBtn" type="button" aria-expanded="false" aria-controls="dropdownMenu">
                         <span id="userInitial"></span>
                     </button>
                     <div class="dropdown-menu" id="dropdownMenu">
-                        <a class="dropdown-item" id="dashboardItem">แดชบอร์ด</a>
-                        <a class="dropdown-item" id="settingsItem">ตั้งค่า &amp; โปรไฟล์</a>
-                        <a class="dropdown-item" id="logoutItem">ออกจากระบบ</a>
+                        <a href="dashboard.html" class="dropdown-item" id="dashboardItem">แดชบอร์ด</a>
+                        <a href="setting.html" class="dropdown-item" id="settingsItem">ตั้งค่า &amp; โปรไฟล์</a>
+                        <button type="button" class="dropdown-item" id="logoutItem">ออกจากระบบ</button>
                     </div>
                 </div>
                 <button class="nav-menu-btn" id="navMenuBtn" aria-label="เมนู" aria-expanded="false" aria-controls="navMenu"><svg class="ic"><use href="#i-menu"/></svg></button>
@@ -796,11 +797,25 @@ my_car = Car("แดง")</div>
             window.location.href = 'mailto:contact@skillnest.app?subject=สอบถามแพ็กเกจ Enterprise';
         };
 
-        profileDropdownBtn.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('show'); });
-        document.addEventListener('click', () => dropdownMenu.classList.remove('show'));
+        // Profile menu: a button that shows/hides a list of links (not role="menu").
+        // setProfileMenuOpen is the only place that opens/closes it, so aria-expanded always matches.
+        const profileArea = document.getElementById('userProfile');
+        const isProfileMenuOpen = () => dropdownMenu.classList.contains('show');
+        function setProfileMenuOpen(open) {
+            dropdownMenu.classList.toggle('show', open);
+            profileDropdownBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        profileDropdownBtn.addEventListener('click', (e) => { e.stopPropagation(); setProfileMenuOpen(!isProfileMenuOpen()); });
+        document.addEventListener('click', () => { if (isProfileMenuOpen()) setProfileMenuOpen(false); });
         dropdownMenu.addEventListener('click', (e) => e.stopPropagation());
-        document.getElementById('dashboardItem').addEventListener('click', () => window.location.href = 'dashboard.html');
-        document.getElementById('settingsItem').addEventListener('click', () => window.location.href = 'setting.html');
+        // Escape closes and returns focus to the button
+        profileArea.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isProfileMenuOpen()) { e.preventDefault(); setProfileMenuOpen(false); profileDropdownBtn.focus(); }
+        });
+        // Focus leaving the button + menu (Tab past the last item, Shift+Tab before the button) closes it
+        profileArea.addEventListener('focusout', (e) => {
+            if (isProfileMenuOpen() && e.relatedTarget && !profileArea.contains(e.relatedTarget)) setProfileMenuOpen(false);
+        });
         document.getElementById('logoutItem').addEventListener('click', async () => {
             try { await supabase.auth.signOut(); window.location.reload(); }
             catch (error) { console.error('Logout error:', error); toast('เกิดข้อผิดพลาดในการออกจากระบบ', 'error'); }
