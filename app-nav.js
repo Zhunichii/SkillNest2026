@@ -24,8 +24,9 @@ import { supabase } from './supabase.js';
     .sn-appnav .sn-pic svg{width:16px;height:16px;fill:#fff}
     .sn-appnav .sn-menu{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:190px;padding:6px;border-radius:12px;background:var(--bg-color,#0f1020);border:1px solid var(--border-color);box-shadow:0 12px 32px rgba(0,0,0,.35)}
     .sn-appnav .sn-menu.show{display:block}
-    .sn-appnav .sn-menu a{display:block;padding:10px 12px;border-radius:8px;color:var(--text-main);font-size:.9rem;text-decoration:none;cursor:pointer}
-    .sn-appnav .sn-menu a:hover{background:var(--card-hover,rgba(255,255,255,.07))}
+    .sn-appnav .sn-menu a,.sn-appnav .sn-menu button{display:block;width:100%;min-height:44px;margin:0;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--text-main);font:inherit;font-size:.9rem;letter-spacing:inherit;text-align:start;text-decoration:none;cursor:pointer}
+    .sn-appnav .sn-menu a:hover,.sn-appnav .sn-menu button:hover{background:var(--card-hover,rgba(255,255,255,.07))}
+    .sn-appnav .sn-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     body.sn-has-appnav-pad{padding-top:70px}
     @media(max-width:768px){.sn-appnav{padding:0 14px}.sn-appnav .sn-name{display:none}.sn-appnav .sn-pbtn{padding:8px}.sn-appnav .sn-back{padding:8px 12px;font-size:.82rem}}`;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -37,14 +38,15 @@ import { supabase } from './supabase.js';
         <div class="sn-right">
             <a href="dashboard.html" class="sn-back">← กลับหน้าหลัก</a>
             <div class="sn-pd">
-                <button class="sn-pbtn" id="snProfileBtn" type="button" aria-haspopup="true">
+                <button class="sn-pbtn" id="snProfileBtn" type="button" aria-expanded="false" aria-controls="snMenu">
                     <span class="sn-pic" id="snPic"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></span>
                     <span class="sn-name" id="snName">...</span>
+                    <span class="sn-sr"> เมนูโปรไฟล์</span>
                 </button>
                 <div class="sn-menu" id="snMenu">
                     <a href="setting.html">ตั้งค่าบัญชี</a>
                     <a href="manage-courses.html" id="snManage" style="display:none">จัดการคอร์สของฉัน</a>
-                    <a id="snLogout">ออกจากระบบ</a>
+                    <button type="button" id="snLogout">ออกจากระบบ</button>
                 </div>
             </div>
         </div>`;
@@ -56,9 +58,22 @@ import { supabase } from './supabase.js';
         if (pos !== 'fixed' && pos !== 'sticky') document.body.classList.add('sn-has-appnav-pad');
     } else { document.body.insertBefore(nav, document.body.firstChild); document.body.classList.add('sn-has-appnav-pad'); }
 
+    // Profile menu: a button that shows/hides a list of links (not role="menu").
     const menu = nav.querySelector('#snMenu');
-    nav.querySelector('#snProfileBtn').addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('show'); });
-    document.addEventListener('click', () => menu.classList.remove('show'));
+    const profileBtn = nav.querySelector('#snProfileBtn');
+    const profileArea = nav.querySelector('.sn-pd');
+    const isOpen = () => menu.classList.contains('show');
+    const setOpen = open => { menu.classList.toggle('show', open); profileBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    profileBtn.addEventListener('click', e => { e.stopPropagation(); setOpen(!isOpen()); });
+    document.addEventListener('click', () => { if (isOpen()) setOpen(false); });
+    // Escape closes and returns focus to the button
+    profileArea.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && isOpen()) { e.preventDefault(); setOpen(false); profileBtn.focus(); }
+    });
+    // Focus leaving the button + menu (Tab past the last item, Shift+Tab before the button) closes it
+    profileArea.addEventListener('focusout', e => {
+        if (isOpen() && e.relatedTarget && !profileArea.contains(e.relatedTarget)) setOpen(false);
+    });
     nav.querySelector('#snLogout').addEventListener('click', async () => {
         try { await supabase.auth.signOut(); } catch (e) {}
         window.location.href = 'login-page/login.html';
@@ -72,11 +87,13 @@ import { supabase } from './supabase.js';
             if (!u) return;
             nav.querySelector('#snName').textContent = u.first_name || 'User';
             if (u.user_type === 'teacher') nav.querySelector('#snManage').style.display = 'block';
-            if (u.profile_picture) {
+            // Same picture rule as dashboard/setting: only https:// or data:image/, otherwise keep the default icon
+            const picUrl = typeof u.profile_picture === 'string' ? u.profile_picture.trim() : '';
+            if (/^(https:\/\/|data:image\/)/i.test(picUrl)) {
                 const img = new Image();
-                img.alt = 'Profile';
+                img.alt = ''; // decorative: the button already has a name
                 img.onload = () => { const pic = nav.querySelector('#snPic'); pic.innerHTML = ''; pic.appendChild(img); };
-                img.src = u.profile_picture;
+                img.src = picUrl;
             }
         } catch (e) { console.warn('app-nav: โหลดโปรไฟล์ไม่สำเร็จ', e); }
     })();
